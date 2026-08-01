@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MediaHub — Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --brand-600:#4f46e5;--brand-500:#6366f1;--brand-50:#eef2ff;--brand-100:#e0e7ff;
+    --ink-900:#0f172a;--ink-700:#334155;--ink-500:#64748b;--ink-400:#94a3b8;
+    --line:#e2e8f0;--line-2:#eef2f6;--bg:#f1f5f9;--surface:#fff;--surface-2:#f8fafc;
+    --green-600:#059669;--green-50:#ecfdf5;--amber-600:#d97706;--amber-50:#fffbeb;
+    --red-600:#dc2626;--red-50:#fef2f2;--blue-600:#2563eb;--blue-50:#eff6ff;
+    --violet-600:#7c3aed;--violet-50:#f5f3ff;
+    --r-sm:6px;--r:10px;--r-lg:14px;--sh-sm:0 1px 2px rgba(15,23,42,.06);--sh:0 4px 12px rgba(15,23,42,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1220;color:var(--ink-900);-webkit-font-smoothing:antialiased}
+
+  /* ---- Prototype chrome ---- */
+  .proto{display:grid;grid-template-columns:264px 1fr;height:100vh}
+  .proto__nav{background:#0b1220;color:#cbd5e1;overflow-y:auto;padding:18px 14px;border-right:1px solid #1e293b}
+  .proto__brand{display:flex;align-items:center;gap:10px;padding:6px 8px 18px}
+  .proto__brand .logo{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--brand-500),var(--violet-600));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+  .proto__brand b{color:#fff;font-size:16px}.proto__brand small{display:block;color:#64748b;font-size:11px}
+  .proto__grp{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#475569;padding:14px 10px 6px;font-weight:600}
+  .proto__item{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;font-size:13.5px;color:#cbd5e1;cursor:pointer;font-weight:500}
+  .proto__item:hover{background:#1e293b;color:#fff}
+  .proto__item.on{background:var(--brand-600);color:#fff}
+  .proto__num{font-family:'JetBrains Mono',monospace;font-size:11px;color:#64748b;width:22px}
+  .proto__item.on .proto__num{color:#c7d2fe}
+  .proto__stage{overflow:auto;background:var(--bg);display:flex;flex-direction:column}
+  .proto__bar{height:48px;background:#0f172a;color:#e2e8f0;display:flex;align-items:center;gap:14px;padding:0 18px;font-size:13px;flex-shrink:0}
+  .proto__bar .dot{width:11px;height:11px;border-radius:50%}
+  .proto__viewport{flex:1;display:flex;justify-content:center;align-items:flex-start;padding:26px;overflow:auto}
+  .frame{width:1440px;min-height:900px;background:var(--surface);border-radius:var(--r-lg);overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.35);flex-shrink:0}
+  .frame--mobile{width:375px;min-height:760px}
+
+  /* ---- Primitives ---- */
+  .btn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border-radius:var(--r-sm);font-size:14px;font-weight:600;border:1px solid transparent;cursor:pointer;white-space:nowrap;font-family:inherit}
+  .btn--primary{background:var(--brand-600);color:#fff}
+  .btn--ghost{background:#fff;color:var(--ink-700);border-color:var(--line)}
+  .btn--danger{background:#fff;color:var(--red-600);border-color:#fecaca}
+  .btn--red{background:var(--red-600);color:#fff}
+  .btn--sm{height:32px;padding:0 12px;font-size:13px}
+  .btn--link{background:none;border:none;color:var(--brand-600);font-weight:600;cursor:pointer;font-family:inherit}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .badge{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600}
+  .badge::before{content:"";width:6px;height:6px;border-radius:50%}
+  .b-green{background:var(--green-50);color:var(--green-600)}.b-green::before{background:var(--green-600)}
+  .b-amber{background:var(--amber-50);color:var(--amber-600)}.b-amber::before{background:var(--amber-600)}
+  .b-red{background:var(--red-50);color:var(--red-600)}.b-red::before{background:var(--red-600)}
+  .b-blue{background:var(--blue-50);color:var(--blue-600)}.b-blue::before{background:var(--blue-600)}
+  .b-violet{background:var(--violet-50);color:var(--violet-600)}.b-violet::before{background:var(--violet-600)}
+  .b-gray{background:#f1f5f9;color:var(--ink-500)}.b-gray::before{background:var(--ink-400)}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field label{font-size:13px;font-weight:600;color:var(--ink-700)}.req{color:var(--red-600)}
+  .input,.select,.textarea{height:40px;border:1px solid var(--line);border-radius:var(--r-sm);padding:0 12px;font-size:14px;color:var(--ink-900);background:#fff;width:100%;font-family:inherit}
+  .textarea{height:auto;padding:10px 12px;resize:vertical}
+  .input::placeholder{color:var(--ink-400)}
+  .hint{font-size:12px;color:var(--ink-400)}.err{font-size:12px;color:var(--red-600);font-weight:500}
+  .input--err{border-color:#fca5a5;background:var(--red-50)}
+  .check{width:18px;height:18px;border:1.5px solid var(--line);border-radius:5px;display:inline-block;flex-shrink:0}
+
+  /* ---- Shell ---- */
+  .shell{display:grid;grid-template-columns:248px 1fr;min-height:900px}
+  .sidebar{background:#111827;color:#cbd5e1;padding:20px 14px;display:flex;flex-direction:column}
+  .brand{display:flex;align-items:center;gap:10px;padding:8px 10px 22px}
+  .brand__logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--brand-500),var(--violet-600));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:16px}
+  .brand__name{font-weight:700;color:#fff;font-size:17px}.brand__name small{display:block;font-size:11px;font-weight:500;color:#94a3b8}
+  .nav__group{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#64748b;padding:16px 12px 8px;font-weight:600}
+  .nav__item{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:8px;color:#cbd5e1;font-size:14px;font-weight:500;margin-bottom:2px;cursor:pointer}
+  .nav__item:hover{background:#1f2937;color:#fff}
+  .nav__item.active{background:var(--brand-600);color:#fff}
+  .nav__badge{margin-left:auto;background:#334155;color:#e2e8f0;font-size:11px;font-weight:600;border-radius:999px;padding:1px 7px}
+  .nav__item.active .nav__badge{background:#6d5efc}
+  .sidebar__foot{margin-top:auto;padding-top:16px;border-top:1px solid #1f2937}
+  .main{display:flex;flex-direction:column;background:var(--bg)}
+  .topbar{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 28px}
+  .search{flex:0 0 340px;height:40px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-sm);display:flex;align-items:center;gap:9px;padding:0 12px;color:var(--ink-400);font-size:14px}
+  .topbar__spacer{flex:1}
+  .topbar__icon{width:40px;height:40px;border-radius:var(--r-sm);border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;color:var(--ink-500);position:relative}
+  .topbar__icon .dot{position:absolute;top:9px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--red-600);border:2px solid #fff}
+  .avatar{width:38px;height:38px;border-radius:50%;background:var(--brand-100);color:var(--brand-600);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+  .user-chip{display:flex;align-items:center;gap:10px}
+  .user-chip__meta{font-size:13px}.user-chip__meta b{display:block;font-weight:600}.user-chip__meta span{color:var(--ink-400);font-size:12px}
+  .content{padding:26px 28px;flex:1}
+  .crumbs{font-size:13px;color:var(--ink-400);margin-bottom:6px}.crumbs b{color:var(--ink-700);font-weight:600}
+  .page-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px}
+  .page-head h1{font-size:23px;font-weight:700}.page-head p{color:var(--ink-500);font-size:14px;margin-top:3px}
+  .page-head__actions{display:flex;gap:10px}
+  code.perm{font-size:12px;background:var(--surface-2);padding:1px 6px;border-radius:4px;font-family:'JetBrains Mono',monospace}
+
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh-sm)}
+  .card__head{padding:16px 20px;border-bottom:1px solid var(--line-2);display:flex;align-items:center;justify-content:space-between}
+  .card__head h3{font-size:15px;font-weight:600}.card__body{padding:20px}
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--sh-sm)}
+  .stat__top{display:flex;align-items:center;justify-content:space-between;color:var(--ink-500);font-size:13px;font-weight:500}
+  .stat__ico{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+  .stat__val{font-size:28px;font-weight:700;margin:12px 0 4px}
+  .stat__delta{font-size:12px;font-weight:600}.up{color:var(--green-600)}.down{color:var(--red-600)}
+  .row-between{display:flex;align-items:center;justify-content:space-between}
+
+  .toolbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+  .toolbar .search{flex:0 0 300px;background:#fff}
+  .toolbar__spacer{flex:1}
+  .chip{height:36px;border:1px solid var(--line);background:#fff;border-radius:var(--r-sm);padding:0 12px;display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-700);font-weight:500}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  thead th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--ink-400);font-weight:600;padding:12px 20px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+  tbody td{padding:14px 20px;border-bottom:1px solid var(--line-2);color:var(--ink-700)}
+  tbody tr:hover{background:var(--surface-2)}
+  .t-primary{color:var(--ink-900);font-weight:600}.t-sub{color:var(--ink-400);font-size:12.5px}
+  .mono{font-family:'JetBrains Mono',monospace;font-size:13px}
+  .row-actions{display:flex;gap:6px}
+  .icon-btn{width:32px;height:32px;border:1px solid var(--line);border-radius:var(--r-sm);background:#fff;display:inline-flex;align-items:center;justify-content:center;color:var(--ink-500);cursor:pointer}
+  .icon-btn:hover{color:var(--brand-600);border-color:var(--brand-100);background:var(--brand-50)}
+  .pagination{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-top:1px solid var(--line-2);font-size:13px;color:var(--ink-500)}
+  .pager{display:flex;gap:4px}
+  .pager button{min-width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:var(--r-sm);font-size:13px;font-weight:600;color:var(--ink-700);cursor:pointer;padding:0 8px}
+  .pager button.active{background:var(--brand-600);color:#fff;border-color:var(--brand-600)}
+  .thumb{width:40px;height:40px;border-radius:8px;display:inline-block;background:linear-gradient(135deg,#c7d2fe,#a5b4fc)}
+  .avatar-cell{display:flex;align-items:center;gap:12px}
+  .split{display:grid;grid-template-columns:1fr 360px;gap:22px}
+  .kv{display:grid;grid-template-columns:130px 1fr;gap:10px 16px;font-size:14px}
+  .kv dt{color:var(--ink-400);font-weight:500}.kv dd{color:var(--ink-900);font-weight:500}
+  .tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:22px}
+  .tab{padding:11px 16px;font-size:14px;font-weight:600;color:var(--ink-500);border-bottom:2px solid transparent;cursor:pointer}
+  .tab.active{color:var(--brand-600);border-color:var(--brand-600)}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+  /* auth */
+  .auth{display:grid;grid-template-columns:1fr 1fr;min-height:900px}
+  .auth__aside{background:linear-gradient(150deg,#312e81,#4f46e5 60%,#7c3aed);color:#fff;padding:56px;display:flex;flex-direction:column}
+  .auth__aside h2{font-size:34px;font-weight:700;line-height:1.2;margin-top:auto;max-width:440px}
+  .auth__aside p{color:#c7d2fe;font-size:16px;margin-top:16px;max-width:420px}
+  .auth__points{margin-top:32px;display:flex;flex-direction:column;gap:14px}
+  .auth__points div{display:flex;align-items:center;gap:12px;color:#e0e7ff;font-size:15px}
+  .auth__form{display:flex;align-items:center;justify-content:center;padding:56px}
+  .auth__card{width:100%;max-width:400px}
+  .auth__card h1{font-size:26px;font-weight:700}.auth__card>p{color:var(--ink-500);margin:6px 0 30px}
+  .form-col{display:flex;flex-direction:column;gap:18px}
+
+  /* plans */
+  .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .plan{border:1px solid var(--line);border-radius:var(--r-lg);padding:24px;background:#fff;position:relative}
+  .plan.pop{border-color:var(--brand-500);box-shadow:0 0 0 3px var(--brand-50)}
+  .plan__tag{position:absolute;top:-11px;left:24px;background:var(--brand-600);color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px}
+  .plan h4{font-size:16px;font-weight:700}.plan .price{font-size:32px;font-weight:700;margin:12px 0 2px}
+  .plan .price span{font-size:14px;color:var(--ink-400);font-weight:500}
+  .plan ul{list-style:none;margin:18px 0;display:flex;flex-direction:column;gap:11px}
+  .plan li{display:flex;gap:9px;align-items:center;font-size:14px;color:var(--ink-700)}
+
+  .empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:50px 20px;text-align:center;color:var(--ink-400)}
+  .empty__ico{width:60px;height:60px;border-radius:16px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;margin-bottom:14px;font-size:26px}
+  .empty h3{color:var(--ink-700);font-size:16px;margin-bottom:6px}
+  .notif{display:flex;gap:14px;padding:16px 8px;border-bottom:1px solid var(--line-2)}
+  .notif.unread{background:var(--brand-50);margin:0 -8px;padding:16px;border-radius:8px}
+  .notif__ico{width:38px;height:38px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+  .notif__txt b{font-weight:600}.notif__txt p{font-size:13px;color:var(--ink-500);margin-top:2px}
+  .notif__time{margin-left:auto;font-size:12px;color:var(--ink-400);white-space:nowrap}
+  .modal-scrim{background:rgba(15,23,42,.45);padding:60px;display:flex;justify-content:center;min-height:900px}
+  .modal{width:560px;height:fit-content;background:#fff;border-radius:var(--r-lg);box-shadow:0 24px 60px rgba(0,0,0,.3);overflow:hidden}
+  .modal__head{padding:20px 24px;border-bottom:1px solid var(--line-2);display:flex;align-items:center;justify-content:space-between}
+  .modal__head h3{font-size:18px;font-weight:700}
+  .modal__body{padding:24px;display:flex;flex-direction:column;gap:18px}
+  .modal__foot{padding:16px 24px;border-top:1px solid var(--line-2);display:flex;justify-content:flex-end;gap:10px;background:var(--surface-2)}
+  .toggle{width:38px;height:22px;border-radius:999px;background:var(--brand-600);position:relative;flex-shrink:0}
+  .toggle::after{content:"";position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;background:#fff}
+  .toggle.off{background:#cbd5e1}.toggle.off::after{left:2px;right:auto}
+
+  /* mobile */
+  .m-top{height:56px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 16px}
+  .m-body{padding:16px;display:flex;flex-direction:column;gap:14px;background:var(--bg)}
+  .m-nav{height:64px;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;position:sticky;bottom:0}
+  .m-nav div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--ink-400)}
+  .m-nav div.on{color:var(--brand-600)}
+
+  /* ---- toast + modal overlay + drawer (interactions) ---- */
+  .toast-wrap{position:fixed;bottom:24px;right:24px;display:flex;flex-direction:column;gap:10px;z-index:9999}
+  .toast{display:flex;align-items:center;gap:12px;background:var(--ink-900);color:#fff;border-radius:var(--r-sm);padding:12px 16px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);min-width:260px;animation:tin .2s ease}
+  .toast .ok{color:#4ade80}.toast .warn{color:#f87171}.toast .x{margin-left:auto;color:var(--ink-400);cursor:pointer}
+  @keyframes tin{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+  .overlay{position:fixed;inset:0;background:rgba(15,23,42,.5);display:flex;align-items:flex-start;justify-content:center;padding:60px 20px;z-index:9000;overflow:auto;animation:tin .15s ease}
+  .drawer{position:fixed;top:0;right:0;bottom:0;width:420px;background:#fff;box-shadow:-8px 0 40px rgba(0,0,0,.25);z-index:9000;display:flex;flex-direction:column;animation:din .2s ease}
+  @keyframes din{from{transform:translateX(30px);opacity:.4}to{transform:none;opacity:1}}
+  .drawer__head{padding:18px 22px;border-bottom:1px solid var(--line-2);display:flex;align-items:center;justify-content:space-between}
+  .drawer__body{padding:22px;overflow:auto;flex:1}
+
+  /* ---- tooltip on icon-only buttons ---- */
+  .tip{position:relative}
+  .tip::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 9px);left:50%;transform:translateX(-50%) translateY(4px);background:var(--ink-900);color:#fff;font-size:12px;font-weight:500;padding:5px 9px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .13s,transform .13s;z-index:60}
+  .tip::before{content:"";position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--ink-900);opacity:0;transition:opacity .13s;z-index:60}
+  .tip:hover::after{opacity:1;transform:translateX(-50%) translateY(0)}
+  .tip:hover::before{opacity:1}
+  /* ---- working checkbox ---- */
+  .check{cursor:pointer;transition:background .12s,border-color .12s;user-select:none}
+  .check.on{background:var(--brand-600);border-color:var(--brand-600)}
+  .check.on::after{content:"✓";display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;line-height:15px}
+  /* ---- dropdown (chip) menu ---- */
+  .chip{cursor:pointer;user-select:none}
+  .menu{position:fixed;z-index:9500;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 34px rgba(15,23,42,.16);padding:6px;min-width:190px;animation:tin .12s ease}
+  .menu button{display:block;width:100%;text-align:left;background:none;border:none;padding:9px 11px;border-radius:6px;font-size:13px;color:var(--ink-700);cursor:pointer;font-family:inherit}
+  .menu button:hover{background:var(--surface-2);color:var(--brand-600)}
+  /* ---- typeable search box ---- */
+  .search input{border:none;background:none;outline:none;width:100%;font-size:14px;color:var(--ink-900);font-family:inherit;padding:0}
+  .search input::placeholder{color:var(--ink-400)}
+  .search{cursor:text}
+</style>
+</head>
+<body>
+<div class="proto">
+  <nav class="proto__nav" id="nav"></nav>
+  <div class="proto__stage">
+    <div class="proto__bar">
+      <span class="dot" style="background:#ff5f56"></span><span class="dot" style="background:#ffbd2e"></span><span class="dot" style="background:#27c93f"></span>
+      <span id="crumb" style="margin-left:10px;color:#94a3b8"></span>
+      <span style="margin-left:auto;color:#475569">MediaHub prototype · localhost</span>
+    </div>
+    <div class="proto__viewport" id="stage"></div>
+  </div>
+</div>
+
+<script>
+/* ---------- helpers ---------- */
+const el = (h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild;};
+
+const NAV_ITEMS = [
+  ['group','Overview'],
+  ['dashboard','▚ &nbsp;Dashboard'],
+  ['group','Content'],
+  ['content','🎞 &nbsp;Content Catalog'],
+  ['editorial','✎ &nbsp;Editorial <span class="nav__badge">4</span>'],
+  ['licensing','⚖ &nbsp;Licensing'],
+  ['group','Commerce'],
+  ['subscription','◈ &nbsp;Subscriptions'],
+  ['royalty','$ &nbsp;Royalty'],
+  ['group','Platform'],
+  ['analytics','◔ &nbsp;Analytics &amp; Reports'],
+  ['notifications','◇ &nbsp;Notifications <span class="nav__badge">7</span>'],
+  ['iam','⛨ &nbsp;IAM &amp; Users'],
+  ['audit','▤ &nbsp;Audit &amp; Compliance'],
+];
+// treat the "detail" screens as belonging to their parent nav section
+const NAV_ALIAS = { createContent:'content', contentDetail:'content', reviewDetail:'editorial', userSubs:'subscription', roles:'iam', licensingExpiring:'licensing', licenseDetail:'licensing', licenseView:'licensing', licenseRenew:'licensing', territoryDashboard:'licensing', notifUnread:'notifications', notifCreate:'notifications', notifView:'notifications', notifEdit:'notifications', notifStatusUpdate:'notifications', notifAnalytics:'notifications' };
+
+/* sample data for the Notifications module — keyed by Notification ID so View/Edit show the row that was actually clicked */
+const NOTIF_SAMPLES = {
+  'NTF-5501':{title:'License expiring soon',cat:'License',catCls:'b-amber',msg:'LIC-8836 (Deep Space — 4K Series) expires in 16 days.',status:'Unread',statCls:'b-blue',created:'Jul 27, 2026 · 08:10'},
+  'NTF-5498':{title:'New content awaiting review',cat:'Content',catCls:'b-violet',msg:'"Modern Jazz Sessions Vol. 3" was submitted for review by BlueNote Studio.',status:'Unread',statCls:'b-blue',created:'Jul 27, 2026 · 07:55'},
+  'NTF-5490':{title:'Royalty statement paid',cat:'Royalty',catCls:'b-green',msg:'Royalty statement RST-3385 for Cosmos Media marked as Paid.',status:'Read',statCls:'b-green',created:'Jul 26, 2026 · 14:20'},
+  'NTF-5484':{title:'Subscriber upgraded',cat:'Subscription',catCls:'b-blue',msg:'Mia Chen upgraded to the Premium plan.',status:'Read',statCls:'b-green',created:'Jul 25, 2026 · 09:02'},
+  'NTF-5470':{title:'Review rejected',cat:'Editorial',catCls:'b-red',msg:'Review REV-2224 was rejected — revision required.',status:'Dismissed',statCls:'b-gray',created:'Jul 22, 2026 · 16:40'},
+  'NTF-5462':{title:'Territory restriction updated',cat:'License',catCls:'b-amber',msg:'Territory restriction TR-2201 updated for The Silent Frontier.',status:'Unread',statCls:'b-blue',created:'Jul 21, 2026 · 11:15'},
+};
+let currentNotif = 'NTF-5501';
+const navHTML = (active) => {
+  const cur = NAV_ALIAS[active] || active;
+  return NAV_ITEMS.map(([k,label]) => k==='group'
+    ? `<div class="nav__group">${label}</div>`
+    : `<div class="nav__item${k===cur?' active':''}" data-k="${k}">${label}</div>`).join('');
+};
+
+const shell = (active, role, main) => `
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand__logo">M</div><div class="brand__name">MediaHub<small>Content Platform</small></div></div>
+      ${navHTML(active)}
+      <div class="sidebar__foot"><div class="nav__item">⚙ &nbsp;Settings</div><div class="nav__item" data-go="login">⏻ &nbsp;Logout</div></div>
+    </aside>
+    <div class="main">
+      <div class="topbar">
+        <div class="search">⌕ &nbsp;Search content, users, licenses…</div><div class="topbar__spacer"></div>
+        <div class="topbar__icon">◇<span class="dot"></span></div>
+        <div class="user-chip"><div class="avatar">JD</div><div class="user-chip__meta"><b>Jordan Diaz</b><span>${role}</span></div></div>
+      </div>
+      <div class="content">${main}</div>
+    </div>
+  </div>`;
+
+const pager = (info) => `<div class="pagination"><span>${info}</span><div class="pager"><button>‹</button><button class="active">1</button><button>2</button><button>3</button><button>…</button><button>›</button></div></div>`;
+
+/* ---------- screens ---------- */
+const S = {};
+
+S.login = ()=>`<div class="frame"><div class="auth">
+  <div class="auth__aside"><div class="brand"><div class="brand__logo">M</div><div class="brand__name" style="color:#fff">MediaHub</div></div>
+    <div style="margin-top:auto;margin-bottom:34px;display:flex;flex-direction:column;align-items:center;gap:18px">
+      <div style="width:112px;height:112px;border-radius:28px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center;box-shadow:0 12px 40px rgba(0,0,0,.25)">
+        <svg width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="3"/><path d="M10 8.3v5.4l4.2-2.7z" fill="#fff" stroke="none"/><line x1="7" y1="21" x2="17" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
+      </div>
+      <div style="font-size:26px;font-weight:700;letter-spacing:.4px">MediaHub</div>
+    </div>
+    <h2 style="margin-top:0">Manage content, subscriptions &amp; licensing in one platform.</h2>
+    <p>Publish, review, license and monetize digital content across your organization.</p>
+    <div class="auth__points"><div>✓ &nbsp;Role &amp; permission-based access</div><div>✓ &nbsp;Editorial review &amp; publishing</div><div>✓ &nbsp;Licensing, royalty &amp; subscriptions</div></div>
+  </div>
+  <div class="auth__form"><div class="auth__card"><h1>Welcome back</h1><p>Sign in to your MediaHub account</p>
+    <div class="form-col">
+      <div class="field"><label>Email address <span class="req">*</span></label><input class="input" value="editor@mediahub.com"></div>
+      <div class="field"><div class="row-between"><label>Password <span class="req">*</span></label><button class="btn--link" style="font-size:13px">Forgot password?</button></div><input class="input" type="password" value="••••••••••"></div>
+      <label style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink-700)"><span class="check"></span> Remember me</label>
+      <button class="btn btn--primary" style="width:100%;justify-content:center;height:44px" data-go="dashboard">Sign in</button>
+      <p style="text-align:center;font-size:14px;color:var(--ink-500)">Don't have an account? <button class="btn--link" data-go="register">Create one</button></p>
+    </div></div></div>
+</div></div>`;
+
+S.register = ()=>`<div class="frame"><div class="auth">
+  <div class="auth__aside"><div class="brand"><div class="brand__logo">M</div><div class="brand__name" style="color:#fff">MediaHub</div></div>
+    <div style="margin-top:auto;margin-bottom:34px;display:flex;flex-direction:column;align-items:center;gap:18px">
+      <div style="width:112px;height:112px;border-radius:28px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center;box-shadow:0 12px 40px rgba(0,0,0,.25)">
+        <svg width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="3"/><path d="M10 8.3v5.4l4.2-2.7z" fill="#fff" stroke="none"/><line x1="7" y1="21" x2="17" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
+      </div>
+      <div style="font-size:26px;font-weight:700;letter-spacing:.4px">MediaHub</div>
+    </div>
+    <h2 style="margin-top:0">Join MediaHub.</h2><p>Create an account to start managing and consuming digital content.</p>
+    <div class="auth__points"><div>✓ &nbsp;Free subscriber account</div><div>✓ &nbsp;Upgrade any time</div><div>✓ &nbsp;Cancel whenever you like</div></div></div>
+  <div class="auth__form"><div class="auth__card"><h1>Create your account</h1><p>It only takes a minute</p>
+    <div class="form-col">
+      <div class="field"><label>Full name <span class="req">*</span></label><input class="input" placeholder="Jordan Diaz"></div>
+      <div class="field"><label>Email <span class="req">*</span></label><input class="input" placeholder="you@company.com"></div>
+      <div class="field"><label>Password <span class="req">*</span></label><input class="input" type="password" value="••••••••"><span class="hint">Min 8 chars, 1 number, 1 uppercase.</span></div>
+      <div class="field"><label>Confirm password <span class="req">*</span></label><input class="input" type="password" value="••••••••"></div>
+      <label style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink-700)"><span class="check"></span> I agree to the Terms &amp; Privacy Policy</label>
+      <button class="btn btn--primary" style="width:100%;justify-content:center;height:44px" data-go="dashboard">Create account</button>
+      <p style="text-align:center;font-size:14px;color:var(--ink-500)">Already have an account? <button class="btn--link" data-go="login">Sign in</button></p>
+    </div></div></div>
+</div></div>`;
+
+S.dashboard = ()=>`<div class="frame">${shell('dashboard','Content Editor',`
+  <div class="crumbs">Home / <b>Dashboard</b></div>
+  <div class="page-head"><div><h1>Dashboard</h1><p>Welcome back, Jordan. Here's what's happening across MediaHub.</p></div>
+    <div class="page-head__actions"><button class="btn btn--ghost">⤓ Export</button><button class="btn btn--primary tip" data-tip="New Content" data-go="createContent">+</button></div></div>
+  <div class="stat-grid">
+    <div class="stat"><div class="stat__top">Total Content <div class="stat__ico" style="background:var(--brand-50);color:var(--brand-600)">🎞</div></div><div class="stat__val">2,847</div><div class="stat__delta up">▲ 12.5% vs last month</div></div>
+    <div class="stat"><div class="stat__top">Active Subscriptions <div class="stat__ico" style="background:var(--green-50);color:var(--green-600)">◈</div></div><div class="stat__val">18,204</div><div class="stat__delta up">▲ 4.2% vs last month</div></div>
+    <div class="stat"><div class="stat__top">Pending Reviews <div class="stat__ico" style="background:var(--amber-50);color:var(--amber-600)">✎</div></div><div class="stat__val">37</div><div class="stat__delta down">▼ 8 awaiting action</div></div>
+    <div class="stat"><div class="stat__top">Royalty Payable <div class="stat__ico" style="background:var(--violet-50);color:var(--violet-600)">$</div></div><div class="stat__val">$94.2k</div><div class="stat__delta up">▲ 6.1% this quarter</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 380px;gap:22px">
+    <div class="card"><div class="card__head"><h3>Content Publishing Trend</h3><span class="chip">Last 6 months ▾</span></div><div class="card__body">
+      <svg viewBox="0 0 640 240" style="width:100%;height:240px"><line x1="40" y1="10" x2="40" y2="200" stroke="#e2e8f0"/><line x1="40" y1="200" x2="620" y2="200" stroke="#e2e8f0"/>
+        <polygon fill="#4f46e5" opacity=".08" points="40,170 136,150 232,158 328,110 424,95 520,60 616,50 616,200 40,200"/>
+        <polyline fill="none" stroke="#4f46e5" stroke-width="3" points="40,170 136,150 232,158 328,110 424,95 520,60 616,50"/>
+        <g fill="#94a3b8" font-size="12"><text x="34" y="220">Feb</text><text x="126" y="220">Mar</text><text x="224" y="220">Apr</text><text x="320" y="220">May</text><text x="416" y="220">Jun</text><text x="512" y="220">Jul</text></g></svg>
+    </div></div>
+    <div class="card"><div class="card__head"><h3>Content by Status</h3></div><div class="card__body" style="display:flex;flex-direction:column;gap:14px">
+      <div class="row-between"><span class="badge b-green">Published</span><b>1,940</b></div>
+      <div class="row-between"><span class="badge b-amber">In Review</span><b>312</b></div>
+      <div class="row-between"><span class="badge b-blue">Scheduled</span><b>168</b></div>
+      <div class="row-between"><span class="badge b-gray">Draft</span><b>427</b></div>
+      <div style="height:1px;background:var(--line-2)"></div>
+      <div class="row-between"><span style="color:var(--ink-500);font-size:13px">Licenses expiring &lt; 30d</span><span class="badge b-red">14</span></div>
+    </div></div>
+  </div>`)}</div>`;
+
+S.content = ()=>`<div class="frame">${shell('content','Content Editor',`
+  <div class="crumbs">Home / Content / <b>Content Catalog</b></div>
+  <div class="page-head"><div><h1>Content Catalog</h1><p>Manage all digital content assets, tags and creators.</p></div>
+    <div class="page-head__actions"><button class="btn btn--ghost">⤓ Export</button><button class="btn btn--primary tip" data-tip="New Content" data-go="createContent">+</button></div></div>
+  <div class="toolbar"><div class="search">⌕ &nbsp;Search by title or ID…</div><span class="chip">Status: All ▾</span><span class="chip">Type: All ▾</span><span class="chip">Creator ▾</span><span class="chip">⚟ More filters</span><div class="toolbar__spacer"></div><span style="font-size:13px;color:var(--ink-400)">2,847 items</span></div>
+  <div class="card"><table><thead><tr><th style="width:36px"><span class="check"></span></th><th>Content</th><th>Type</th><th>Creator</th><th>Status</th><th>Published</th><th style="width:110px">Actions</th></tr></thead><tbody>
+    ${[['The Silent Frontier','CNT-10482 · Documentary','Video','Aria Films','b-green','Published','Jul 18, 2026','linear-gradient(135deg,#c7d2fe,#a5b4fc)'],
+       ['Modern Jazz Sessions Vol. 3','CNT-10479 · Audio','Audio','BlueNote Studio','b-amber','In Review','—','linear-gradient(135deg,#fbcfe8,#f9a8d4)'],
+       ['Urban Photography Guide','CNT-10475 · Article','Article','Lena Ortiz','b-blue','Scheduled','Aug 02, 2026','linear-gradient(135deg,#bbf7d0,#86efac)'],
+       ['Deep Space — 4K Series','CNT-10470 · Video','Video','Cosmos Media','b-gray','Draft','—','linear-gradient(135deg,#fde68a,#fcd34d)'],
+       ['Culinary Journeys: Asia','CNT-10466 · Video','Video','Tastemakers','b-green','Published','Jul 09, 2026','linear-gradient(135deg,#fecaca,#fca5a5)']]
+      .map(r=>`<tr data-go="contentDetail"><td><span class="check"></span></td><td><div class="avatar-cell"><span class="thumb" style="background:${r[7]}"></span><div><div class="t-primary">${r[0]}</div><div class="t-sub">${r[1]}</div></div></div></td><td>${r[2]}</td><td>${r[3]}</td><td><span class="badge ${r[4]}">${r[5]}</span></td><td>${r[6]}</td><td><div class="row-actions"><span class="icon-btn">👁</span><span class="icon-btn">✎</span><span class="icon-btn">⋯</span></div></td></tr>`).join('')}
+  </tbody></table>${pager('Showing <b>1–5</b> of <b>2,847</b> · Rows: 5 ▾')}</div>`)}</div>`;
+
+S.createContent = ()=>`<div class="frame"><div class="modal-scrim"><div class="modal">
+  <div class="modal__head"><h3>Create Content Asset</h3><span class="icon-btn" data-go="content">✕</span></div>
+  <div class="modal__body">
+    <div class="field"><label>Title <span class="req">*</span></label><input class="input" value="The Silent Frontier"></div>
+    <div class="grid-2"><div class="field"><label>Content Type <span class="req">*</span></label><select class="select"><option>Video</option><option>Audio</option><option>Article</option></select></div>
+      <div class="field"><label>Creator <span class="req">*</span></label><select class="select"><option>Aria Films</option><option>BlueNote Studio</option></select></div></div>
+    <div class="field"><label>Description <span class="req">*</span></label><textarea class="textarea" rows="3">A documentary exploring remote frontier communities.</textarea></div>
+    <div class="grid-2"><div class="field"><label>Price (USD) <span class="req">*</span></label><input class="input input--err" value="-5.00"><span class="err">⚠ Price must be a positive number</span></div>
+      <div class="field"><label>Tags</label><input class="input" value="documentary, nature"><span class="hint">Comma-separated</span></div></div>
+    <div class="field"><label>Upload File <span class="req">*</span></label><div style="border:1.5px dashed var(--line);border-radius:var(--r-sm);padding:22px;text-align:center;color:var(--ink-400);font-size:13px">⤒ &nbsp;Drag &amp; drop or <b style="color:var(--brand-600)">browse</b> · MP4, MP3, PDF up to 2GB</div></div>
+  </div>
+  <div class="modal__foot"><button class="btn btn--ghost" data-go="content">Cancel</button><button class="btn btn--primary" data-go="content">Create Content</button></div>
+</div></div></div>`;
+
+S.contentDetail = ()=>`<div class="frame">${shell('content','Content Editor',`
+  <div class="crumbs">Home / Content / <b>The Silent Frontier</b></div>
+  <div class="page-head"><div><h1>The Silent Frontier <span class="badge b-green" style="vertical-align:middle;margin-left:8px">Published</span></h1><p>CNT-10482 · Documentary</p></div>
+    <div class="page-head__actions"><button class="btn btn--ghost" data-go="createContent">✎ Edit</button><button class="btn btn--danger">Archive</button></div></div>
+  <div class="split">
+    <div class="card"><div class="card__head"><h3>Preview</h3></div><div class="card__body">
+      <div style="height:260px;border-radius:10px;background:linear-gradient(135deg,#c7d2fe,#a5b4fc);display:flex;align-items:center;justify-content:center;color:#fff;font-size:44px">▶</div>
+      <h3 style="margin:18px 0 8px;font-size:16px">Description</h3><p style="color:var(--ink-500);font-size:14px">A documentary exploring remote frontier communities and the people who sustain them across four continents.</p>
+      <div style="display:flex;gap:8px;margin-top:16px"><span class="badge b-gray">documentary</span><span class="badge b-gray">nature</span></div></div></div>
+    <div class="card"><div class="card__head"><h3>Details</h3></div><div class="card__body">
+      <dl class="kv"><dt>Content ID</dt><dd class="mono">CNT-10482</dd><dt>Type</dt><dd>Video</dd><dt>Creator</dt><dd>Aria Films</dd><dt>Price</dt><dd>$12.99</dd><dt>Published</dt><dd>Jul 18, 2026</dd><dt>Status</dt><dd><span class="badge b-green">Published</span></dd></dl>
+      <div style="height:1px;background:var(--line-2);margin:18px 0"></div>
+      <h3 style="font-size:14px;margin-bottom:10px">License</h3><div class="row-between"><span class="mono t-sub">LIC-8841</span><span class="badge b-green">Active</span></div></div></div>
+  </div>`)}</div>`;
+
+S.editorial = ()=>`<div class="frame">${shell('editorial','Editor',`
+  <div class="crumbs">Home / <b>Editorial</b></div>
+  <div class="tabs"><div class="tab active">Pending</div><div class="tab">Approved</div><div class="tab">Rejected</div></div>
+  <div class="page-head"><div><h1>Editorial Reviews</h1><p>Review submitted content before it is published.</p></div></div>
+  <div class="toolbar"><div class="search">⌕ &nbsp;Search reviews…</div><span class="chip">Status: In Review ▾</span></div>
+  <div class="card"><table><thead><tr><th>Review ID</th><th>Content</th><th>Creator</th><th>Submitted</th><th>Status</th><th style="width:110px">Actions</th></tr></thead><tbody>
+    ${[['REV-2231','Modern Jazz Sessions Vol. 3 · Audio','BlueNote Studio','Jul 24, 2026'],
+       ['REV-2229','Urban Photography Guide · Article','Lena Ortiz','Jul 23, 2026'],
+       ['REV-2224','Deep Space — 4K Series · Video','Cosmos Media','Jul 21, 2026'],
+       ['REV-2220','The Founders Mindset · Audio','Startup Radio','Jul 19, 2026']]
+      .map(r=>`<tr data-go="reviewDetail"><td class="mono t-primary">${r[0]}</td><td class="t-primary" style="font-weight:500">${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><span class="badge b-amber">In Review</span></td><td><div class="row-actions"><span class="icon-btn">👁</span><span class="icon-btn">✓</span></div></td></tr>`).join('')}
+  </tbody></table>${pager('Showing <b>1–4</b> of <b>37</b>')}</div>`)}</div>`;
+
+S.reviewDetail = ()=>`<div class="frame">${shell('editorial','Editor',`
+  <div class="crumbs">Home / Editorial / <b>Review REV-2231</b></div>
+  <div class="page-head"><div><h1>Modern Jazz Sessions Vol. 3</h1><p>Review REV-2231 · submitted by BlueNote Studio</p></div>
+    <div class="page-head__actions"><button class="btn btn--danger" data-go="editorial">✕ Reject</button><button class="btn btn--ghost" data-go="editorial">↺ Request revision</button><button class="btn btn--primary" data-go="editorial">✓ Approve &amp; Publish</button></div></div>
+  <div class="split">
+    <div class="card"><div class="card__head"><h3>Content Preview</h3><span class="badge b-amber">In Review</span></div><div class="card__body">
+      <div style="height:220px;border-radius:10px;background:linear-gradient(135deg,#fbcfe8,#f9a8d4);display:flex;align-items:center;justify-content:center;color:#fff;font-size:40px">▶</div>
+      <h3 style="margin:18px 0 8px;font-size:16px">Description</h3><p style="color:var(--ink-500);font-size:14px">A studio session featuring contemporary jazz arrangements across nine tracks, with liner notes and artist commentary.</p>
+      <div style="display:flex;gap:8px;margin-top:16px"><span class="badge b-gray">jazz</span><span class="badge b-gray">audio</span><span class="badge b-gray">studio</span></div></div></div>
+    <div class="card"><div class="card__head"><h3>Review Details</h3></div><div class="card__body">
+      <dl class="kv"><dt>Content ID</dt><dd class="mono">CNT-10479</dd><dt>Type</dt><dd>Audio</dd><dt>Creator</dt><dd>BlueNote Studio</dd><dt>Submitted</dt><dd>Jul 24, 2026</dd><dt>Reviewer</dt><dd>Jordan Diaz</dd><dt>Status</dt><dd><span class="badge b-amber">In Review</span></dd></dl>
+      <div style="height:1px;background:var(--line-2);margin:18px 0"></div>
+      <div class="field"><label>Review comment</label><textarea class="textarea" rows="4" placeholder="Add notes for the creator…"></textarea></div></div></div>
+  </div>`)}</div>`;
+
+S.licensing = ()=>`<div class="frame">${shell('licensing','Rights Manager',`
+  <div class="crumbs">Home / Content / <b>Licensing</b></div>
+  <div class="tabs"><div class="tab active">Licenses</div><div class="tab" data-go="licensingExpiring">Expiring Soon</div><div class="tab" data-go="territoryDashboard">Territory Restrictions</div></div>
+  <div class="page-head"><div><h1>License Agreements</h1><p>Manage content licenses and territory restrictions. Requires <code class="perm">license:manage</code>.</p></div>
+    <div class="page-head__actions"><button class="btn btn--ghost" data-go="licensingExpiring">⚠ Expiring soon (14)</button><button class="btn btn--primary tip" data-tip="New License" data-act="modal:license">+ License</button></div></div>
+  <div class="split" style="grid-template-columns:1fr 260px;align-items:start">
+    <div>
+      <div class="toolbar"><div class="search">⌕ &nbsp;Search license ID, content, licensor…</div><span class="chip">License Status: All ▾</span></div>
+      <div class="card"><table><thead><tr><th>License ID</th><th>Content</th><th>Licensor</th><th>Territory</th><th>Valid Until</th><th>Status</th><th style="width:60px">Actions</th></tr></thead><tbody>
+        ${[['LIC-8841','The Silent Frontier','Aria Films','Worldwide','Dec 31, 2027','b-green','Active'],
+           ['LIC-8836','Deep Space — 4K Series','Cosmos Media','North America','Aug 12, 2026','b-amber','Expiring'],
+           ['LIC-8829','Culinary Journeys: Asia','Tastemakers','EU + UK','May 30, 2026','b-red','Expired'],
+           ['LIC-8820','Modern Jazz Sessions Vol. 3','BlueNote Studio','Worldwide','Nov 01, 2028','b-green','Active'],
+           ['LIC-8814','Urban Photography Guide','Lena Ortiz','Worldwide excl. CN','Sep 15, 2026','b-amber','Expiring']]
+          .map(r=>`<tr data-go="licenseView"><td class="mono t-primary">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td><span class="badge ${r[5]}">${r[6]}</span></td><td><div class="row-actions"><span class="icon-btn row-menu" data-view="licenseView" data-edit="licenseDetail">⋮</span></div></td></tr>`).join('')}
+      </tbody></table>${pager('Showing <b>1–5</b> of <b>509</b>')}</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="stat"><div class="stat__top">Active Licenses <div class="stat__ico" style="background:var(--green-50);color:var(--green-600)">✓</div></div><div class="stat__val">486</div></div>
+      <div class="stat"><div class="stat__top">Expiring &lt; 30 days <div class="stat__ico" style="background:var(--amber-50);color:var(--amber-600)">⏳</div></div><div class="stat__val" style="color:var(--amber-600)">14</div></div>
+      <div class="stat"><div class="stat__top">Expired <div class="stat__ico" style="background:var(--red-50);color:var(--red-600)">✕</div></div><div class="stat__val" style="color:var(--red-600)">23</div></div>
+    </div>
+  </div>`)}</div>`;
+
+S.licensingExpiring = ()=>`<div class="frame">${shell('licensing','Rights Manager',`
+  <div class="crumbs">Home / Content / <b>Licensing</b></div>
+  <div class="tabs"><div class="tab" data-go="licensing">Licenses</div><div class="tab active">Expiring Soon</div><div class="tab" data-go="territoryDashboard">Territory Restrictions</div></div>
+  <div class="page-head"><div><h1>Expiring Licenses</h1><p>Licenses whose end date falls within the next 7 days — proactive renewal queue.</p></div></div>
+  <div class="card"><table><thead><tr><th>License ID</th><th>Territory</th><th>End Date</th><th>Days Remaining</th><th style="width:220px">Actions</th></tr></thead><tbody>
+    ${[['LIC-8836','North America','Aug 02, 2026','6'],
+       ['LIC-8852','Worldwide excl. CN','Aug 01, 2026','5'],
+       ['LIC-8858','EU + UK','Jul 30, 2026','3'],
+       ['LIC-8861','Worldwide','Jul 29, 2026','2']]
+      .map(r=>`<tr><td class="mono t-primary">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><span class="badge b-red">${r[3]} days</span></td><td><div class="row-actions"><span class="icon-btn row-menu" data-renew="licenseRenew" data-view="licenseView">⋮</span></div></td></tr>`).join('')}
+  </tbody></table>${pager('Showing <b>1–4</b> of <b>14</b>')}</div>`)}</div>`;
+
+S.territoryDashboard = ()=>`<div class="frame">${shell('licensing','Rights Manager',`
+  <div class="crumbs">Home / Content / <b>Licensing</b></div>
+  <div class="tabs"><div class="tab" data-go="licensing">Licenses</div><div class="tab" data-go="licensingExpiring">Expiring Soon</div><div class="tab active">Territory Restrictions</div></div>
+  <div class="page-head"><div><h1>Territory Restrictions</h1><p>Active country-level access rules per content item. Restricted always wins over allowed on conflict.</p></div>
+    <div class="page-head__actions"><button class="btn btn--primary tip" data-tip="New Restriction" data-act="modal:territory">+ Restriction</button></div></div>
+  <div class="card"><table><thead><tr><th>Restriction ID</th><th>Content</th><th>Restricted Countries</th><th>Allowed Countries</th><th>Effective Date</th><th>Status</th><th style="width:110px">Actions</th></tr></thead><tbody>
+    ${[['TR-2201','The Silent Frontier','CN, RU','All others','Jan 01, 2026','b-green','Active'],
+       ['TR-2198','Deep Space — 4K Series','—','US, CA, MX','Feb 14, 2026','b-green','Active'],
+       ['TR-2190','Culinary Journeys: Asia','IN, PK','All others','Mar 03, 2026','b-gray','Inactive'],
+       ['TR-2183','Urban Photography Guide','CN','Worldwide excl. CN','Apr 20, 2026','b-green','Active']]
+      .map(r=>`<tr><td class="mono t-primary">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td><span class="badge ${r[5]}">${r[6]}</span></td><td><div class="row-actions"><span class="icon-btn row-menu" data-edit-modal="territory">⋮</span><span class="toggle ${r[5]==='b-green'?'':'off'}"></span></div></td></tr>`).join('')}
+  </tbody></table>${pager('Showing <b>1–4</b> of <b>212</b>')}</div>`)}</div>`;
+
+/* View License — read-only, reached via kebab "View" (no editable fields) */
+S.licenseView = ()=>`<div class="frame">${shell('licensing','Rights Manager',`
+  <div class="crumbs">Home / Licensing / <b>LIC-8841</b></div>
+  <div class="page-head"><div><h1>The Silent Frontier <span class="badge b-green" style="vertical-align:middle;margin-left:8px">Active</span></h1><p>License LIC-8841 · Aria Films</p></div>
+    <div class="page-head__actions"><button class="btn btn--ghost" data-go="licensing">← Back to dashboard</button></div></div>
+  <div class="split">
+    <div class="card"><div class="card__head"><h3>License Details</h3></div><div class="card__body">
+      <dl class="kv"><dt>License ID</dt><dd class="mono">LIC-8841</dd><dt>Content ID</dt><dd class="mono">CNT-10482</dd><dt>Licensor ID</dt><dd class="mono">LSR-204</dd><dt>Licensee Ref</dt><dd>Aria Films</dd><dt>Territory</dt><dd>Worldwide</dd><dt>Rights type</dt><dd>Exclusive</dd><dt>Start Date</dt><dd>Jan 01, 2026</dd><dt>End Date</dt><dd>Dec 31, 2027</dd><dt>Status</dt><dd><span class="badge b-green">Active</span></dd></dl>
+      <p class="hint" style="margin-top:14px">This is a read-only view. To change a field, use the <b>Edit</b> option from the license's ⋮ menu on the Licensing dashboard.</p>
+    </div></div>
+    <div class="card"><div class="card__head"><h3>Status</h3></div><div class="card__body">
+      <dl class="kv"><dt>Fee</dt><dd>$25,000</dd><dt>Status</dt><dd><span class="badge b-green">Active</span></dd></dl>
+      <div style="height:1px;background:var(--line-2);margin:18px 0"></div>
+      <h3 style="font-size:14px;margin-bottom:10px">Territory restriction</h3><p class="t-sub">Allowed: all countries. Restricted: none.</p>
+    </div></div>
+  </div>`)}</div>`;
+
+/* Renew License — reached via kebab "Renew" on the Expiring Soon queue */
+S.licenseRenew = ()=>`<div class="frame"><div class="modal-scrim"><div class="modal">
+  <div class="modal__head"><h3>Renew License</h3><span class="icon-btn" data-go="licensingExpiring">✕</span></div>
+  <div class="modal__body">
+    <p class="t-sub">LIC-8836 · Deep Space — 4K Series · North America</p>
+    <div class="field"><label>Current end date</label><input class="input" value="Aug 02, 2026" disabled></div>
+    <div class="field"><label>Renewal period <span class="req">*</span></label><select class="select"><option>12 months</option><option>24 months</option><option>36 months</option></select></div>
+    <div class="field"><label>New end date</label><input class="input" value="Aug 02, 2027" disabled></div>
+    <p class="hint">Renewing extends the license end date and removes it from the Expiring Soon queue.</p>
+  </div>
+  <div class="modal__foot" style="justify-content:flex-end"><button class="btn btn--primary" data-act="gotoast:licensingExpiring|License renewed — end date extended by 12 months">Renew License</button></div>
+</div></div></div>`;
+
+/* Edit License — the only screen with editable fields for a license */
+S.licenseDetail = ()=>`<div class="frame">${shell('licensing','Rights Manager',`
+  <div class="crumbs">Home / Licensing / <b>Edit LIC-8841</b></div>
+  <div class="page-head"><div><h1>Edit License <span class="badge b-green" style="vertical-align:middle;margin-left:8px">Active</span></h1><p>License LIC-8841 · Aria Films</p></div>
+    <div class="page-head__actions"><button class="btn btn--ghost" data-go="licenseView">← Back to view</button></div></div>
+  <div class="split">
+    <div class="card"><div class="card__head"><h3>License Details</h3></div><div class="card__body">
+      <dl class="kv"><dt>License ID</dt><dd class="mono">LIC-8841</dd><dt>Content ID</dt><dd class="mono">CNT-10482</dd><dt>Licensor ID</dt><dd class="mono">LSR-204</dd><dt>Licensee Ref</dt><dd>Aria Films</dd><dt>Start Date</dt><dd>Jan 01, 2026</dd></dl>
+      <div style="height:1px;background:var(--line-2);margin:18px 0"></div>
+      <div class="grid-2"><div class="field"><label>Territory</label><input class="input" value="Worldwide"></div>
+        <div class="field"><label>Rights type</label><select class="select"><option>Exclusive</option><option>Non-Exclusive</option><option>Limited</option></select></div></div>
+      <div class="grid-2"><div class="field"><label>End date</label><input class="input" value="2027-12-31"></div>
+        <div class="field"><label>Status</label><select class="select"><option>Active</option><option>Terminated</option></select></div></div>
+      <div style="display:flex;gap:10px;margin-top:6px"><button class="btn btn--primary" style="flex:1;justify-content:center">Save</button><button class="btn btn--danger" data-act="confirm:This license will be marked Terminated and cannot be edited further." style="flex:1;justify-content:center">Terminate</button></div>
+    </div></div>
+    <div class="card"><div class="card__head"><h3>Status</h3></div><div class="card__body">
+      <p class="hint" style="margin-bottom:14px">A license that is <b>Expired</b> or <b>Terminated</b> becomes read-only — updates are blocked.</p>
+      <dl class="kv"><dt>Fee</dt><dd>$25,000</dd><dt>Status</dt><dd><span class="badge b-green">Active</span></dd></dl>
+      <div style="height:1px;background:var(--line-2);margin:18px 0"></div>
+      <h3 style="font-size:14px;margin-bottom:10px">Territory restriction</h3><p class="t-sub">Allowed: all countries. Restricted: none.</p>
+    </div></div>
+  </div>`)}</div>`;
+
+S.subscription = ()=>`<div class="frame">${shell('subscription','Administrator',`
+  <div class="crumbs">Home / Commerce / <b>Subscriptions</b></div>
+  <div class="tabs"><div class="tab active">Plans</div><div class="tab" data-go="userSubs">User Subscriptions</div><div class="tab">History</div></div>
+  <div class="page-head"><div><h1>Subscription Plans</h1><p>Configure plans available to subscribers. Requires <code class="perm">plan:configure</code>.</p></div><div class="page-head__actions"><button class="btn btn--primary tip" data-tip="New Plan" data-act="modal:plan">+</button></div></div>
+  <div class="plans">
+    <div class="plan"><h4>Basic</h4><div class="price">$9<span>/mo</span></div><p class="t-sub">For casual viewers</p><ul><li>✓ SD streaming</li><li>✓ 1 device</li><li>✓ Standard catalog</li><li style="color:var(--ink-400)">✕ Offline downloads</li></ul><button class="btn btn--ghost" style="width:100%;justify-content:center">Edit plan</button></div>
+    <div class="plan pop"><div class="plan__tag">MOST POPULAR</div><h4>Premium</h4><div class="price">$19<span>/mo</span></div><p class="t-sub">For enthusiasts</p><ul><li>✓ 4K streaming</li><li>✓ 4 devices</li><li>✓ Full catalog</li><li>✓ Offline downloads</li></ul><button class="btn btn--primary" style="width:100%;justify-content:center">Edit plan</button></div>
+    <div class="plan"><h4>Enterprise</h4><div class="price">$49<span>/mo</span></div><p class="t-sub">For teams &amp; studios</p><ul><li>✓ 4K + licensing</li><li>✓ Unlimited devices</li><li>✓ API access</li><li>✓ Priority support</li></ul><button class="btn btn--ghost" style="width:100%;justify-content:center">Edit plan</button></div>
+  </div>`)}</div>`;
+
+S.userSubs = ()=>`<div class="frame">${shell('subscription','Administrator',`
+  <div class="crumbs">Home / Commerce / <b>Subscriptions</b></div>
+  <div class="tabs"><div class="tab" data-go="subscription">Plans</div><div class="tab active">User Subscriptions</div><div class="tab">History</div></div>
+  <div class="page-head"><div><h1>User Subscriptions</h1><p>All active and past subscriptions across the platform.</p></div></div>
+  <div class="toolbar"><div class="search">⌕ &nbsp;Search by user or email…</div><span class="chip">Plan: All ▾</span><span class="chip">Status: All ▾</span></div>
+  <div class="card"><table><thead><tr><th>User</th><th>Plan</th><th>Status</th><th>Started</th><th>Renews</th><th>Amount</th><th style="width:80px"></th></tr></thead><tbody>
+    ${[['Mia Chen','mia@example.com','MC','Premium','b-green','Active','Jan 12, 2026','Aug 12, 2026','$19.00'],
+       ['Tom Reyes','tom@example.com','TR','Basic','b-green','Active','Mar 04, 2026','Aug 04, 2026','$9.00'],
+       ['Sara Kaur','sara@example.com','SK','Enterprise','b-gray','Cancelled','Nov 20, 2025','—','$49.00'],
+       ['Leo Marín','leo@example.com','LM','Premium','b-red','Expired','Feb 01, 2026','—','$19.00']]
+      .map(r=>`<tr><td><div class="avatar-cell"><div class="avatar" style="width:32px;height:32px;font-size:12px">${r[2]}</div><div><div class="t-primary">${r[0]}</div><div class="t-sub">${r[1]}</div></div></div></td><td><span class="badge b-violet">${r[3]}</span></td><td><span class="badge ${r[4]}">${r[5]}</span></td><td>${r[6]}</td><td>${r[7]}</td><td class="t-primary">${r[8]}</td><td><span class="icon-btn">⋯</span></td></tr>`).join('')}
+  </tbody></table>${pager('Showing <b>1–4</b> of <b>18,204</b>')}</div>`)}</div>`;
+
+S.royalty = ()=>`<div class="frame">${shell('royalty','Finance',`
+  <div class="crumbs">Home / Commerce / <b>Royalty</b></div>
+  <div class="tabs"><div class="tab active">Statements</div><div class="tab">Rules</div><div class="tab">Payouts</div></div>
+  <div class="page-head"><div><h1>Royalty Statements</h1><p>Review, finalise and mark royalty statements as paid.</p></div>
+    <div class="page-head__actions"><button class="btn btn--ghost">⤓ Export</button><button class="btn btn--primary tip" data-tip="Generate Statement" data-act="modal:statement">+</button></div></div>
+  <div class="card"><table><thead><tr><th>Statement</th><th>Creator</th><th>Period</th><th>Gross</th><th>Royalty</th><th>Status</th><th style="width:200px">Actions</th></tr></thead><tbody>
+    <tr><td class="mono t-primary">RST-3390</td><td>Aria Films</td><td>Q2 2026</td><td>$42,800</td><td>$12,840</td><td><span class="badge b-gray">Draft</span></td><td><div class="row-actions"><button class="btn btn--ghost btn--sm">Finalise</button><button class="btn btn--ghost btn--sm" disabled>Mark paid</button></div></td></tr>
+    <tr><td class="mono t-primary">RST-3388</td><td>BlueNote Studio</td><td>Q2 2026</td><td>$18,200</td><td>$5,460</td><td><span class="badge b-blue">Finalised</span></td><td><div class="row-actions"><button class="btn btn--ghost btn--sm" disabled>Finalise</button><button class="btn btn--primary btn--sm">Mark paid</button></div></td></tr>
+    <tr><td class="mono t-primary">RST-3385</td><td>Cosmos Media</td><td>Q1 2026</td><td>$67,500</td><td>$20,250</td><td><span class="badge b-green">Paid</span></td><td><span class="t-sub">Paid Jul 10</span></td></tr>
+    <tr><td class="mono t-primary">RST-3380</td><td>Tastemakers</td><td>Q1 2026</td><td>$29,900</td><td>$8,970</td><td><span class="badge b-green">Paid</span></td><td><span class="t-sub">Paid Jun 28</span></td></tr>
+  </tbody></table>${pager('Showing <b>1–4</b> of <b>128</b>')}</div>`)}</div>`;
+
+S.analytics = ()=>`<div class="frame">${shell('analytics','Analyst',`
+  <div class="crumbs">Home / Platform / <b>Analytics &amp; Reports</b></div>
+  <div class="page-head"><div><h1>Analytics &amp; Reports</h1><p>Generate and download platform reports.</p></div><div class="page-head__actions"><button class="btn btn--primary tip" data-tip="Generate Report" data-act="modal:report">+</button></div></div>
+  <div class="split">
+    <div class="card"><div class="card__head"><h3>Subscription Revenue</h3><span class="chip">2026 ▾</span></div><div class="card__body">
+      <svg viewBox="0 0 640 220" style="width:100%;height:220px"><g fill="#4f46e5"><rect x="60" y="120" width="46" height="80" rx="4"/><rect x="140" y="90" width="46" height="110" rx="4"/><rect x="220" y="100" width="46" height="100" rx="4"/><rect x="300" y="70" width="46" height="130" rx="4"/><rect x="380" y="55" width="46" height="145" rx="4"/><rect x="460" y="40" width="46" height="160" rx="4"/><rect x="540" y="30" width="46" height="170" rx="4"/></g>
+      <g fill="#94a3b8" font-size="12"><text x="66" y="215">Jan</text><text x="146" y="215">Feb</text><text x="226" y="215">Mar</text><text x="306" y="215">Apr</text><text x="386" y="215">May</text><text x="466" y="215">Jun</text><text x="546" y="215">Jul</text></g></svg></div></div>
+    <div class="card"><div class="card__head"><h3>Generate Report</h3></div><div class="card__body" style="display:flex;flex-direction:column;gap:16px">
+      <div class="field"><label>Report Type</label><select class="select"><option>Content Performance</option><option>Subscription Revenue</option><option>Royalty Summary</option><option>License Utilization</option></select></div>
+      <div class="field"><label>Date Range</label><input class="input" value="Jul 01 – Jul 31, 2026"></div>
+      <div class="field"><label>Format</label><select class="select"><option>PDF</option><option>CSV</option><option>XLSX</option></select></div>
+      <button class="btn btn--primary" style="justify-content:center">Generate</button></div></div>
+  </div>
+  <div class="card" style="margin-top:22px"><div class="card__head"><h3>Recent Reports</h3></div><table><thead><tr><th>Report</th><th>Type</th><th>Generated</th><th>Status</th><th style="width:130px">Actions</th></tr></thead><tbody>
+    <tr><td class="mono t-primary">RPT-7742</td><td>Subscription Revenue</td><td>Jul 26, 2026 · 09:14</td><td><span class="badge b-green">Ready</span></td><td><button class="btn btn--ghost btn--sm">⤓ Download</button></td></tr>
+    <tr><td class="mono t-primary">RPT-7738</td><td>Content Performance</td><td>Jul 25, 2026 · 17:02</td><td><span class="badge b-green">Ready</span></td><td><button class="btn btn--ghost btn--sm">⤓ Download</button></td></tr>
+    <tr><td class="mono t-primary">RPT-7735</td><td>Royalty Summary</td><td>Jul 25, 2026 · 11:40</td><td><span class="badge b-amber">Generating…</span></td><td><button class="btn btn--ghost btn--sm" disabled>⤓ Download</button></td></tr>
+  </tbody></table></div>`)}</div>`;
+
+/* ===== Notifications & Alerts module — 6 screens per Frontend Analysis (NA-01..NA-06) =====
+   All notification actions are Admin-only (notification:send/view/update/analytics). */
+
+/* NA-02 · Notification Center — /notifications */
+S.notifications = ()=>`<div class="frame">${shell('notifications','Administrator',`
+  <div class="crumbs">Home / Platform / <b>Notifications</b></div>
+  <div class="tabs"><div class="tab active">All</div><div class="tab" data-go="notifUnread">Unread <span class="badge b-blue" style="margin-left:6px">3</span></div><div class="tab" data-go="notifAnalytics">Analytics</div></div>
+  <div class="page-head"><div><h1>Notification Center</h1><p>All notifications across Content, Subscription, Royalty, License &amp; Editorial. Requires <code class="perm">notification:view</code> — Admin role only.</p></div>
+    <div class="page-head__actions"><button class="btn--link">Mark all read</button><button class="btn btn--primary tip" data-tip="New Notification" data-go="notifCreate">+ Notification</button></div></div>
+  <div class="toolbar"><div class="search">⌕ &nbsp;Search notifications…</div><span class="chip">Category: All ▾</span><span class="chip">Status: All ▾</span></div>
+  <div class="card"><table><thead><tr><th>Notification ID</th><th>Category</th><th>Message</th><th>Status</th><th>Created Date</th><th style="width:60px">Actions</th></tr></thead><tbody>
+    ${[['NTF-5501','License','b-amber','LIC-8836 (Deep Space — 4K Series) expires in 16 days.','Unread','b-blue','Jul 27, 2026 · 08:10'],
+       ['NTF-5498','Content','b-violet','"Modern Jazz Sessions Vol. 3" was submitted for review by BlueNote Studio.','Unread','b-blue','Jul 27, 2026 · 07:55'],
+       ['NTF-5490','Royalty','b-green','Royalty statement RST-3385 for Cosmos Media marked as Paid.','Read','b-green','Jul 26, 2026 · 14:20'],
+       ['NTF-5484','Subscription','b-blue','Mia Chen upgraded to the Premium plan.','Read','b-green','Jul 25, 2026 · 09:02'],
+       ['NTF-5470','Editorial','b-red','Review REV-2224 was rejected — revision required.','Dismissed','b-gray','Jul 22, 2026 · 16:40'],
+       ['NTF-5462','License','b-amber','Territory restriction TR-2201 updated for The Silent Frontier.','Unread','b-blue','Jul 21, 2026 · 11:15']]
+      .map(r=>`<tr data-go="notifView" data-notif="${r[0]}"><td class="mono t-primary">${r[0]}</td><td><span class="badge ${r[2]}">${r[1]}</span></td><td class="t-sub" style="max-width:360px">${r[3]}</td><td><span class="badge ${r[5]}">${r[4]}</span></td><td>${r[6]}</td><td><div class="row-actions"><span class="icon-btn row-menu" data-notif="${r[0]}" data-view="notifView" data-edit="notifEdit">⋮</span></div></td></tr>`).join('')}
+  </tbody></table>${pager('Showing <b>1–6</b> of <b>214</b>')}</div>`)}</div>`;
+
+/* NA-03 · Unread Notifications Panel — /notifications/unread */
+S.notifUnread = ()=>`<div class="frame">${shell('notifications','Administrator',`
+  <div class="crumbs">Home / Platform / <b>Notifications</b></div>
+  <div class="tabs"><div class="tab" data-go="notifications">All</div><div class="tab active">Unread</div><div class="tab" data-go="notifAnalytics">Analytics</div></div>
+  <div class="page-head"><div><h1>Unread Notifications <span class="badge b-blue" style="vertical-align:middle;margin-left:8px">3 Unread</span></h1><p>Notifications awaiting review. Requires <code class="perm">notification:view</code> — Admin role only.</p></div></div>
+  <div class="card"><div class="card__body">
+    ${[['NTF-5501','var(--amber-50)','var(--amber-600)','⚠','License expiring soon','LIC-8836 (Deep Space — 4K Series) expires in 16 days.','10m ago'],
+       ['NTF-5498','var(--violet-50)','var(--violet-600)','✎','New content awaiting review','"Modern Jazz Sessions Vol. 3" was submitted by BlueNote Studio.','25m ago'],
+       ['NTF-5462','var(--amber-50)','var(--amber-600)','⚖','Territory restriction updated','TR-2201 updated for The Silent Frontier.','3h ago']]
+      .map(n=>`<div class="notif unread" data-go="notifView" data-notif="${n[0]}"><div class="notif__ico" style="background:${n[1]};color:${n[2]}">${n[3]}</div><div class="notif__txt"><b>${n[4]}</b><p>${n[5]}</p></div><span class="notif__time">${n[6]}</span><span class="icon-btn row-menu" data-notif="${n[0]}" data-view="notifView" data-edit="notifEdit" style="margin-left:8px">⋮</span></div>`).join('')}
+  </div></div>`)}</div>`;
+
+/* NA-01 · Create Notification (route: /notifications/create) — reached via the tooltip "+" above */
+S.notifCreate = ()=>`<div class="frame"><div class="modal-scrim"><div class="modal">
+  <div class="modal__head"><h3>Create Notification</h3><span class="icon-btn" data-go="notifications">✕</span></div>
+  <div class="modal__body">
+    <div class="field"><label>User ID <span class="req">*</span></label><input class="input" placeholder="e.g. USR-1042"></div>
+    <div class="field"><label>Notification Category <span class="req">*</span></label><select class="select"><option>Content</option><option>Subscription</option><option>Royalty</option><option>License</option><option>Editorial</option></select></div>
+    <div class="field"><label>Message <span class="req">*</span></label><textarea class="textarea" rows="3" maxlength="100" placeholder="Notification message…"></textarea><span class="hint">Maximum 100 characters.</span></div>
+    <p class="hint">Requires <code class="perm">notification:send</code> — Admin role only. New notifications are created with status <b>UNREAD</b>.</p>
+  </div>
+  <div class="modal__foot" style="justify-content:flex-end"><button class="btn btn--primary" data-act="gotoast:notifications|Notification created and set to UNREAD">Create</button></div>
+</div></div></div>`;
+
+/* NA-04 · Notification Detail Screen — read-only View (no status-change controls) */
+S.notifView = ()=>{ const n = NOTIF_SAMPLES[currentNotif] || NOTIF_SAMPLES['NTF-5501'];
+ return `<div class="frame">${shell('notifications','Administrator',`
+  <div class="crumbs">Home / Notifications / <b>${currentNotif}</b></div>
+  <div class="page-head"><div><h1>${n.title} <span class="badge ${n.statCls}" style="vertical-align:middle;margin-left:8px">${n.status}</span></h1><p>Notification ${currentNotif} · ${n.cat} category</p></div>
+    <div class="page-head__actions"><button class="btn btn--ghost" data-go="notifications">← Back to Notification Center</button></div></div>
+  <div class="card"><div class="card__head"><h3>Notification Details</h3></div><div class="card__body">
+    <dl class="kv"><dt>Notification ID</dt><dd class="mono">${currentNotif}</dd><dt>Category</dt><dd><span class="badge ${n.catCls}">${n.cat}</span></dd><dt>Message</dt><dd>${n.msg}</dd><dt>Status</dt><dd><span class="badge ${n.statCls}">${n.status}</span></dd><dt>Created</dt><dd>${n.created}</dd></dl>
+    <p class="hint" style="margin-top:14px">This is a read-only view. To change the status, use the <b>Edit</b> option from the ⋮ menu.</p>
+  </div></div>`)}</div>`; };
+
+/* Edit Notification — the only screen with status-change controls (Mark as Read / Dismiss) */
+S.notifEdit = ()=>{ const n = NOTIF_SAMPLES[currentNotif] || NOTIF_SAMPLES['NTF-5501'];
+ return `<div class="frame">${shell('notifications','Administrator',`
+  <div class="crumbs">Home / Notifications / <b>Edit ${currentNotif}</b></div>
+  <div class="page-head"><div><h1>Edit Notification <span class="badge ${n.statCls}" style="vertical-align:middle;margin-left:8px">${n.status}</span></h1><p>Notification ${currentNotif} · ${n.cat} category</p></div>
+    <div class="page-head__actions"><button class="btn btn--ghost" data-go="notifView">← Back to view</button></div></div>
+  <div class="card"><div class="card__head"><h3>Update Status</h3></div><div class="card__body">
+    <p class="t-sub" style="margin-bottom:14px">Requires <code class="perm">notification:update</code> — Admin role only.</p>
+    <p class="hint" style="margin-bottom:14px">Read notifications remain editable. Dismissed notifications become locked and cannot be changed back to Unread or Read.</p>
+    <div style="display:flex;flex-direction:column;gap:10px;max-width:340px">
+      <button class="btn btn--ghost" style="justify-content:center" data-go="notifStatusUpdate">Mark as Read</button>
+      <button class="btn btn--danger" style="justify-content:center" data-go="notifStatusUpdate">Dismiss Notification</button>
+    </div>
+  </div></div>`)}</div>`; };
+
+/* NA-05 · Status Update Screen — reached from Edit's "Mark as Read" / "Dismiss" actions */
+S.notifStatusUpdate = ()=>{ const n = NOTIF_SAMPLES[currentNotif] || NOTIF_SAMPLES['NTF-5501'];
+ return `<div class="frame"><div class="modal-scrim"><div class="modal" style="width:520px">
+  <div class="modal__head"><h3>Update Notification Status</h3><span class="icon-btn" data-go="notifEdit">✕</span></div>
+  <div class="modal__body">
+    <p class="t-sub">${currentNotif} · ${n.cat} · currently <span class="badge ${n.statCls}" style="vertical-align:middle">${n.status}</span></p>
+    <div class="field"><label>New Status <span class="req">*</span></label>
+      <label style="display:flex;gap:8px;align-items:center;font-size:14px;padding:8px 0"><span class="check on"></span> READ — remains editable</label>
+      <label style="display:flex;gap:8px;align-items:center;font-size:14px;padding:8px 0"><span class="check"></span> DISMISSED — locked, cannot be reverted</label>
+    </div>
+    <p class="hint">Invalid transitions (e.g. Dismissed → Unread) return a Bad Request response. Requires <code class="perm">notification:update</code> — Admin role only.</p>
+  </div>
+  <div class="modal__foot" style="justify-content:flex-end"><button class="btn btn--primary" data-act="gotoast:notifEdit|Notification status updated">Confirm Update</button></div>
+</div></div></div>`; };
+
+/* NA-06 · Notification Analytics Dashboard — /notifications/analytics */
+S.notifAnalytics = ()=>`<div class="frame">${shell('notifications','Administrator',`
+  <div class="crumbs">Home / Platform / <b>Notifications</b></div>
+  <div class="tabs"><div class="tab" data-go="notifications">All</div><div class="tab" data-go="notifUnread">Unread</div><div class="tab active">Analytics</div></div>
+  <div class="page-head"><div><h1>Notification Analytics</h1><p>Real-time notification statistics and reporting. Requires <code class="perm">notification:analytics</code> — Admin role only.</p></div></div>
+  <div class="stat-grid">
+    <div class="stat"><div class="stat__top">Total Notifications</div><div class="stat__val">214</div></div>
+    <div class="stat"><div class="stat__top">Unread</div><div class="stat__val" style="color:var(--blue-600)">62</div></div>
+    <div class="stat"><div class="stat__top">Read</div><div class="stat__val" style="color:var(--green-600)">128</div></div>
+    <div class="stat"><div class="stat__top">Dismissed</div><div class="stat__val" style="color:var(--ink-500)">24</div></div>
+  </div>
+  <div class="card"><div class="card__head"><h3>By Category</h3></div><div class="card__body">
+    ${[['Content',74,'var(--violet-600)'],['Subscription',48,'var(--blue-600)'],['Royalty',36,'var(--green-600)'],['License',40,'var(--amber-600)'],['Editorial',16,'var(--red-600)']]
+      .map(c=>`<div style="margin-bottom:14px"><div class="row-between" style="margin-bottom:6px;font-size:13px"><span>${c[0]}</span><span class="t-sub">${c[1]}</span></div><div style="height:8px;border-radius:999px;background:var(--surface-2)"><div style="height:8px;border-radius:999px;width:${c[1]/74*100}%;background:${c[2]}"></div></div></div>`).join('')}
+  </div></div>`)}</div>`;
+
+S.iam = ()=>`<div class="frame">${shell('iam','Administrator',`
+  <div class="crumbs">Home / Platform / <b>IAM &amp; Users</b></div>
+  <div class="tabs"><div class="tab active">Users</div><div class="tab" data-go="roles">Roles</div><div class="tab">Permissions</div></div>
+  <div class="page-head"><div><h1>Users</h1><p>Manage platform users, roles and access.</p></div><div class="page-head__actions"><button class="btn btn--primary tip" data-tip="Invite User" data-act="modal:invite">+</button></div></div>
+  <div class="toolbar"><div class="search">⌕ &nbsp;Search by name or email…</div><span class="chip">Role: All ▾</span><span class="chip">Status: All ▾</span></div>
+  <div class="card"><table><thead><tr><th>User</th><th>Email</th><th>Role</th><th>Country</th><th>Status</th><th style="width:90px">Actions</th></tr></thead><tbody>
+    ${[['Jordan Diaz','JD','#e0e7ff','#4f46e5','jordan@mediahub.com','b-violet','Administrator','US','b-green','Active'],
+       ['Lena Ortiz','LO','#fce7f3','#db2777','lena@mediahub.com','b-blue','Editor','ES','b-green','Active'],
+       ['Ravi Kumar','RK','#dcfce7','#16a34a','ravi@mediahub.com','b-amber','Licensor','IN','b-green','Active'],
+       ['Mia Chen','MC','#fee2e2','#dc2626','mia@example.com','b-gray','Subscriber','SG','b-red','Suspended']]
+      .map(r=>`<tr><td><div class="avatar-cell"><div class="avatar" style="background:${r[2]};color:${r[3]}">${r[1]}</div><div class="t-primary">${r[0]}</div></div></td><td>${r[4]}</td><td><span class="badge ${r[5]}">${r[6]}</span></td><td>${r[7]}</td><td><span class="badge ${r[8]}">${r[9]}</span></td><td><div class="row-actions"><span class="icon-btn">✎</span><span class="icon-btn">⋯</span></div></td></tr>`).join('')}
+  </tbody></table>${pager('Showing <b>1–4</b> of <b>312</b>')}</div>`)}</div>`;
+
+S.roles = ()=>`<div class="frame">${shell('iam','Administrator',`
+  <div class="crumbs">Home / Platform / <b>IAM &amp; Users</b></div>
+  <div class="tabs"><div class="tab" data-go="iam">Users</div><div class="tab active">Roles</div><div class="tab">Permissions</div></div>
+  <div class="page-head"><div><h1>Roles</h1><p>Define roles and the permissions attached to each.</p></div><div class="page-head__actions"><button class="btn btn--primary tip" data-tip="New Role" data-act="modal:role">+</button></div></div>
+  <div class="split" style="grid-template-columns:320px 1fr">
+    <div class="card"><div class="card__body" style="display:flex;flex-direction:column;gap:8px">
+      ${[['Administrator','8 users','b-violet',true],['Editor','24 users','b-blue',false],['Licensor','12 users','b-amber',false],['Finance','6 users','b-green',false],['Subscriber','18,204 users','b-gray',false]]
+        .map(r=>`<div class="row-between" style="padding:12px 14px;border:1px solid ${r[3]?'var(--brand-500)':'var(--line)'};border-radius:8px;${r[3]?'background:var(--brand-50)':''};cursor:pointer"><div><div class="t-primary">${r[0]}</div><div class="t-sub">${r[1]}</div></div><span class="badge ${r[2]}"></span></div>`).join('')}
+    </div></div>
+    <div class="card"><div class="card__head"><h3>Permissions · Administrator</h3><button class="btn btn--primary btn--sm">Save changes</button></div><div class="card__body">
+      ${[['Content','content:read',true],['','content:write',true],['','content:delete',true],['Subscription','plan:configure',true],['Licensing','license:manage',true],['Notification','notification:send',true],['','notification:view',true],['Analytics','report:generate',true]]
+        .map(p=>`<div class="row-between" style="padding:12px 0;border-bottom:1px solid var(--line-2)"><div><div class="t-sub" style="text-transform:uppercase;font-size:11px;letter-spacing:.04em">${p[0]||'&nbsp;'}</div><span class="mono" style="font-size:13px;color:var(--ink-900)">${p[1]}</span></div><span class="toggle ${p[2]?'':'off'}"></span></div>`).join('')}
+    </div></div>
+  </div>`)}</div>`;
+
+S.audit = ()=>`<div class="frame">${shell('audit','Administrator',`
+  <div class="crumbs">Home / Platform / <b>Audit &amp; Compliance</b></div>
+  <div class="page-head"><div><h1>Audit Events</h1><p>Immutable log of platform activity.</p></div><div class="page-head__actions"><button class="btn btn--ghost">⤓ Export</button></div></div>
+  <div class="toolbar"><div class="search">⌕ &nbsp;Search events…</div><span class="chip">Actor ▾</span><span class="chip">Action ▾</span><span class="chip">📅 Jul 2026 ▾</span></div>
+  <div class="card"><table><thead><tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Target</th><th>IP</th><th>Result</th></tr></thead><tbody>
+    ${[['Jul 27, 2026 08:41:22','Jordan Diaz','JD','b-green','USER_LOGIN','session','10.2.14.7','b-green','Success'],
+       ['Jul 27, 2026 08:39:05','Lena Ortiz','LO','b-blue','CONTENT_PUBLISHED','CNT-10466','10.2.14.9','b-green','Success'],
+       ['Jul 27, 2026 08:12:47','Jordan Diaz','JD','b-violet','PERMISSION_CHANGED','role:Editor','10.2.14.7','b-green','Success'],
+       ['Jul 27, 2026 07:58:31','Ravi Kumar','RK','b-amber','LICENSE_UPDATED','LIC-8836','10.4.1.22','b-green','Success'],
+       ['Jul 27, 2026 07:41:10','unknown','?','b-gray','USER_LOGIN','session','203.0.113.5','b-red','Failed']]
+      .map(r=>`<tr><td class="mono t-sub">${r[0]}</td><td><div class="avatar-cell"><div class="avatar" style="width:28px;height:28px;font-size:11px">${r[2]}</div>${r[1]}</div></td><td><span class="badge ${r[3]}">${r[4]}</span></td><td class="mono t-sub">${r[5]}</td><td class="mono t-sub">${r[6]}</td><td><span class="badge ${r[7]}">${r[8]}</span></td></tr>`).join('')}
+  </tbody></table>${pager('Showing <b>1–5</b> of <b>84,102</b>')}</div>`)}</div>`;
+
+S.states = ()=>`<div class="frame"><div style="padding:32px;background:var(--bg);display:grid;grid-template-columns:1fr 1fr;gap:22px">
+  <div class="card"><div class="card__head"><h3>Empty state</h3></div><div class="empty"><div class="empty__ico">🗂</div><h3>No content yet</h3><p style="max-width:260px">Create your first content asset to get started.</p><button class="btn btn--primary" style="margin-top:16px">+ New Content</button></div></div>
+  <div class="card"><div class="card__head"><h3>Access denied (403)</h3></div><div class="empty"><div class="empty__ico" style="background:var(--red-50);color:var(--red-600)">⚠</div><h3>Access denied</h3><p style="max-width:280px">You don't have the <code class="perm">license:manage</code> permission required to view this page.</p><button class="btn btn--ghost" style="margin-top:16px">← Back to dashboard</button></div></div>
+  <div class="card"><div class="card__head"><h3>Confirmation dialog</h3></div><div class="card__body"><div style="display:flex;gap:14px"><div class="empty__ico" style="width:44px;height:44px;background:var(--red-50);color:var(--red-600);margin:0;font-size:20px">🗑</div><div><h3 style="font-size:16px">Delete content?</h3><p style="font-size:13px;color:var(--ink-500);margin-top:4px">"Deep Space — 4K Series" will be permanently removed. This cannot be undone.</p></div></div><div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px"><button class="btn btn--ghost btn--sm">Cancel</button><button class="btn btn--red btn--sm">Delete</button></div></div></div>
+  <div class="card"><div class="card__head"><h3>Loading &amp; toast</h3></div><div class="card__body">
+    <div style="display:flex;flex-direction:column;gap:10px">${[100,80,90,60].map(w=>`<div style="height:14px;width:${w}%;border-radius:6px;background:linear-gradient(90deg,#eef2f6,#e2e8f0,#eef2f6)"></div>`).join('')}</div>
+    <div style="margin-top:22px;display:flex;align-items:center;gap:12px;background:var(--ink-900);color:#fff;border-radius:var(--r-sm);padding:12px 16px;font-size:14px"><span style="color:#4ade80">✓</span> Content published successfully <span style="margin-left:auto;color:var(--ink-400)">✕</span></div>
+  </div></div>
+</div></div>`;
+
+S.mobile = ()=>`<div class="frame frame--mobile"><div style="display:flex;flex-direction:column;min-height:760px">
+  <div class="m-top"><span style="font-size:20px">☰</span><div class="brand__logo" style="width:28px;height:28px;font-size:13px">M</div><b style="flex:1">MediaHub</b><div class="topbar__icon" style="width:34px;height:34px;border:none">◇<span class="dot"></span></div></div>
+  <div class="m-body" style="flex:1">
+    <h1 style="font-size:20px">Dashboard</h1>
+    <div class="stat"><div class="stat__top">Total Content <div class="stat__ico" style="background:var(--brand-50);color:var(--brand-600)">🎞</div></div><div class="stat__val">2,847</div><div class="stat__delta up">▲ 12.5%</div></div>
+    <div class="stat"><div class="stat__top">Active Subscriptions <div class="stat__ico" style="background:var(--green-50);color:var(--green-600)">◈</div></div><div class="stat__val">18,204</div><div class="stat__delta up">▲ 4.2%</div></div>
+    <div class="card"><div class="card__head"><h3>Publishing Trend</h3></div><div class="card__body"><svg viewBox="0 0 320 120" style="width:100%;height:120px"><polyline fill="none" stroke="#4f46e5" stroke-width="3" points="10,90 60,80 110,84 160,55 210,48 260,30 310,24"/></svg></div></div>
+  </div>
+  <div class="m-nav"><div class="on">▚<span>Home</span></div><div>🎞<span>Content</span></div><div>◈<span>Commerce</span></div><div>◇<span>Alerts</span></div><div>◔<span>Profile</span></div></div>
+</div></div>`;
+
+/* ---------- extra screens revealed by tab buttons ---------- */
+S.editorialApproved = ()=>`<div class="frame">${shell('editorial','Editor',`
+  <div class="crumbs">Home / <b>Editorial</b></div>
+  <div class="tabs"><div class="tab">Pending</div><div class="tab active">Approved</div><div class="tab">Rejected</div></div>
+  <div class="page-head"><div><h1>Editorial Reviews</h1><p>Content approved and published.</p></div></div>
+  <div class="card"><table><thead><tr><th>Review ID</th><th>Content</th><th>Creator</th><th>Reviewed</th><th>Status</th></tr></thead><tbody>
+    ${[['REV-2210','Culinary Journeys: Asia · Video','Tastemakers','Jul 09, 2026'],['REV-2205','The Silent Frontier · Video','Aria Films','Jul 18, 2026'],['REV-2198','City Lights EP · Audio','Neon Records','Jul 02, 2026']]
+      .map(r=>`<tr data-go="reviewDetail"><td class="mono t-primary">${r[0]}</td><td class="t-primary" style="font-weight:500">${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><span class="badge b-green">Approved</span></td></tr>`).join('')}
+  </tbody></table>${pager('Showing <b>1–3</b> of <b>1,940</b>')}</div>`)}</div>`;
+
+S.editorialRejected = ()=>`<div class="frame">${shell('editorial','Editor',`
+  <div class="crumbs">Home / <b>Editorial</b></div>
+  <div class="tabs"><div class="tab">Pending</div><div class="tab">Approved</div><div class="tab active">Rejected</div></div>
+  <div class="page-head"><div><h1>Editorial Reviews</h1><p>Content rejected or sent back for revision.</p></div></div>
+  <div class="card"><table><thead><tr><th>Review ID</th><th>Content</th><th>Creator</th><th>Reviewed</th><th>Status</th></tr></thead><tbody>
+    ${[['REV-2189','Untitled Draft 7 · Article','Freelance Pool','Jul 15, 2026','Rejected','b-red'],['REV-2181','Retro Beats Mix · Audio','DJ Anon','Jul 12, 2026','Revision','b-amber']]
+      .map(r=>`<tr data-go="reviewDetail"><td class="mono t-primary">${r[0]}</td><td class="t-primary" style="font-weight:500">${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><span class="badge ${r[5]}">${r[4]}</span></td></tr>`).join('')}
+  </tbody></table>${pager('Showing <b>1–2</b> of <b>96</b>')}</div>`)}</div>`;
+
+S.royaltyRules = ()=>`<div class="frame">${shell('royalty','Finance',`
+  <div class="crumbs">Home / Commerce / <b>Royalty</b></div>
+  <div class="tabs"><div class="tab">Statements</div><div class="tab active">Rules</div><div class="tab">Payouts</div></div>
+  <div class="page-head"><div><h1>Royalty Rules</h1><p>Revenue-share rules applied per creator tier.</p></div><div class="page-head__actions"><button class="btn btn--primary tip" data-tip="New Rule" data-act="modal:rule">+</button></div></div>
+  <div class="card"><table><thead><tr><th>Rule ID</th><th>Creator Tier</th><th>Revenue Share</th><th>Min Payout</th><th>Frequency</th><th>Status</th><th style="width:90px">Actions</th></tr></thead><tbody>
+    ${[['RUL-014','Platinum','70%','$500','Monthly','b-green','Active'],['RUL-013','Gold','60%','$300','Monthly','b-green','Active'],['RUL-012','Silver','50%','$150','Quarterly','b-green','Active'],['RUL-009','Standard','40%','$50','Quarterly','b-gray','Inactive']]
+      .map(r=>`<tr><td class="mono t-primary">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td><span class="badge ${r[5]}">${r[6]}</span></td><td><div class="row-actions"><span class="icon-btn">✎</span></div></td></tr>`).join('')}
+  </tbody></table>${pager('Showing <b>1–4</b> of <b>4</b>')}</div>`)}</div>`;
+
+S.royaltyPayouts = ()=>`<div class="frame">${shell('royalty','Finance',`
+  <div class="crumbs">Home / Commerce / <b>Royalty</b></div>
+  <div class="tabs"><div class="tab">Statements</div><div class="tab">Rules</div><div class="tab active">Payouts</div></div>
+  <div class="page-head"><div><h1>Royalty Payouts</h1><p>Track disbursement of finalised statements.</p></div><div class="page-head__actions"><button class="btn btn--ghost">⤓ Export</button></div></div>
+  <div class="card"><table><thead><tr><th>Payout ID</th><th>Creator</th><th>Amount</th><th>Method</th><th>Payout Date</th><th>Status</th></tr></thead><tbody>
+    ${[['PAY-5521','Cosmos Media','$20,250','BankTransfer','Jul 10, 2026','b-green','Processed'],['PAY-5518','Tastemakers','$8,970','BankTransfer','Jun 28, 2026','b-green','Processed'],['PAY-5530','BlueNote Studio','$5,460','WalletCredit','—','b-amber','Pending'],['PAY-5512','Indie Reels','$1,240','BankTransfer','Jun 15, 2026','b-red','Failed']]
+      .map(r=>`<tr><td class="mono t-primary">${r[0]}</td><td>${r[1]}</td><td class="t-primary">${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td><span class="badge ${r[5]}">${r[6]}</span></td></tr>`).join('')}
+  </tbody></table>${pager('Showing <b>1–4</b> of <b>612</b>')}</div>`)}</div>`;
+
+S.subHistory = ()=>`<div class="frame">${shell('subscription','Administrator',`
+  <div class="crumbs">Home / Commerce / <b>Subscriptions</b></div>
+  <div class="tabs"><div class="tab">Plans</div><div class="tab">User Subscriptions</div><div class="tab active">History</div></div>
+  <div class="page-head"><div><h1>Subscription History</h1><p>Plan changes, renewals and cancellations.</p></div></div>
+  <div class="card"><table><thead><tr><th>Date</th><th>User</th><th>Event</th><th>From → To</th><th>Amount</th></tr></thead><tbody>
+    ${[['Jul 26, 2026','Mia Chen','Upgrade','Basic → Premium','+$10.00','b-blue'],['Jul 20, 2026','Tom Reyes','Renewal','Basic','$9.00','b-green'],['Jul 12, 2026','Sara Kaur','Cancellation','Enterprise → —','$0.00','b-red'],['Jul 04, 2026','Leo Marín','New','— → Premium','$19.00','b-violet']]
+      .map(r=>`<tr><td>${r[0]}</td><td class="t-primary">${r[1]}</td><td><span class="badge ${r[5]}">${r[2]}</span></td><td>${r[3]}</td><td class="t-primary">${r[4]}</td></tr>`).join('')}
+  </tbody></table>${pager('Showing <b>1–4</b> of <b>42,760</b>')}</div>`)}</div>`;
+
+S.iamPermissions = ()=>`<div class="frame">${shell('iam','Administrator',`
+  <div class="crumbs">Home / Platform / <b>IAM &amp; Users</b></div>
+  <div class="tabs"><div class="tab">Users</div><div class="tab">Roles</div><div class="tab active">Permissions</div></div>
+  <div class="page-head"><div><h1>Permissions</h1><p>All authorities and the roles that hold them.</p></div><div class="page-head__actions"><button class="btn btn--primary tip" data-tip="New Permission" data-act="modal:permission">+</button></div></div>
+  <div class="card"><table><thead><tr><th>Permission</th><th>Module</th><th>Held by roles</th><th style="width:90px">Actions</th></tr></thead><tbody>
+    ${[['content:read','Content','Admin, Editor, Licensor'],['content:write','Content','Admin, Editor'],['content:delete','Content','Admin'],['plan:configure','Subscription','Admin'],['license:manage','Licensing','Admin, Licensor'],['notification:send','Notification','Admin, Editor'],['report:generate','Analytics','Admin, Finance']]
+      .map(r=>`<tr><td><span class="mono t-primary">${r[0]}</span></td><td>${r[1]}</td><td class="t-sub">${r[2]}</td><td><div class="row-actions"><span class="icon-btn">✎</span></div></td></tr>`).join('')}
+  </tbody></table>${pager('Showing <b>1–7</b> of <b>18</b>')}</div>`)}</div>`;
+
+S.settings = ()=>`<div class="frame">${shell('dashboard','Administrator',`
+  <div class="crumbs">Home / <b>Settings</b></div>
+  <div class="page-head"><div><h1>Settings</h1><p>Your profile and account preferences.</p></div><div class="page-head__actions"><button class="btn btn--primary">Save changes</button></div></div>
+  <div class="split">
+    <div class="card"><div class="card__head"><h3>Profile</h3></div><div class="card__body" style="display:flex;flex-direction:column;gap:16px">
+      <div class="grid-2"><div class="field"><label>Full name</label><input class="input" value="Jordan Diaz"></div><div class="field"><label>Email</label><input class="input" value="jordan@mediahub.com"></div></div>
+      <div class="grid-2"><div class="field"><label>Phone</label><input class="input" value="+1 202 555 0143"></div><div class="field"><label>Country</label><input class="input" value="United States"></div></div>
+      <div class="field"><label>Role</label><input class="input" value="Administrator" disabled></div>
+    </div></div>
+    <div class="card"><div class="card__head"><h3>Preferences</h3></div><div class="card__body" style="display:flex;flex-direction:column;gap:16px">
+      <div class="row-between"><span>Email notifications</span><span class="toggle"></span></div>
+      <div class="row-between"><span>Dark mode</span><span class="toggle off"></span></div>
+      <div class="row-between"><span>Weekly digest</span><span class="toggle"></span></div>
+      <div style="height:1px;background:var(--line-2)"></div>
+      <button class="btn btn--danger" style="justify-content:center">Change password</button>
+    </div></div>
+  </div>`)}</div>`;
+
+/* ---------- interaction infra: toasts, modals ---------- */
+function toast(msg, ok=true){
+  let w=document.querySelector('.toast-wrap');
+  if(!w){ w=el('<div class="toast-wrap"></div>'); document.body.appendChild(w); }
+  const t=el(`<div class="toast">${ok?'<span class="ok">✓</span>':'<span class="warn">⚠</span>'}<span>${msg}</span><span class="x" data-act="dismiss">✕</span></div>`);
+  w.appendChild(t); setTimeout(()=>t.remove(), 3000);
+}
+function openModal(html){ closeModal(); const o=el('<div class="overlay"></div>'); o.appendChild(el(html)); o.addEventListener('click',ev=>{ if(ev.target===o) closeModal(); }); document.body.appendChild(o); }
+function closeModal(){ document.querySelectorAll('.overlay,.drawer').forEach(o=>o.remove()); }
+
+/* ---------- modal builders (revealed by action buttons) ---------- */
+const M = {};
+const mHead=(t)=>`<div class="modal__head"><h3>${t}</h3><span class="icon-btn" data-act="close">✕</span></div>`;
+const mFoot=(save,msg)=>`<div class="modal__foot"><button class="btn btn--ghost" data-act="close">Cancel</button><button class="btn btn--primary" data-act="save:${msg}">${save}</button></div>`;
+
+M.plan = (name)=>`<div class="modal">${mHead(name?('Edit Plan · '+name):'New Subscription Plan')}<div class="modal__body">
+  <div class="field"><label>Plan name <span class="req">*</span></label><input class="input" value="${name||''}" placeholder="e.g. Premium"></div>
+  <div class="grid-2"><div class="field"><label>Price (USD) <span class="req">*</span></label><input class="input" value="${name?'19':''}" placeholder="19"></div>
+    <div class="field"><label>Billing cycle</label><select class="select"><option>Monthly</option><option>Quarterly</option><option>Annual</option></select></div></div>
+  <div class="grid-2"><div class="field"><label>Content access level</label><select class="select"><option>Standard</option><option>Full</option></select></div>
+    <div class="field"><label>Max devices</label><input class="input" value="4"></div></div>
+  <label style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink-700)"><span class="check"></span> Allow offline downloads</label>
+</div>${mFoot('Save Plan','Plan saved')}</div>`;
+
+M.license = ()=>`<div class="modal" style="width:760px"><div class="modal__head"><h3>New License Agreement</h3><span class="icon-btn" data-act="close">✕</span></div><div class="modal__body" style="display:grid;grid-template-columns:1fr 260px;gap:22px;align-items:start">
+  <div style="display:flex;flex-direction:column;gap:18px">
+    <div class="field"><label>Content ID <span class="req">*</span></label><select class="select"><option>CNT-10482 — The Silent Frontier</option><option>CNT-10479 — Deep Space — 4K Series</option></select></div>
+    <div class="grid-2"><div class="field"><label>Licensor ID <span class="req">*</span></label><input class="input" placeholder="e.g. LSR-204"></div>
+      <div class="field"><label>Licensee reference <span class="req">*</span></label><input class="input" placeholder="e.g. Aria Films"></div></div>
+    <div class="grid-2"><div class="field"><label>Territory <span class="req">*</span></label><input class="input" value="Worldwide"></div>
+      <div class="field"><label>Rights type <span class="req">*</span></label><select class="select"><option>Exclusive</option><option>Non-Exclusive</option></select></div></div>
+    <div class="grid-2"><div class="field"><label>Start date <span class="req">*</span></label><input class="input" value="2026-08-01"></div><div class="field"><label>End date <span class="req">*</span></label><input class="input" value="2027-12-31"></div></div>
+    <div class="field"><label>License fee (USD) <span class="req">*</span></label><input class="input" value="25000"></div>
+    <p class="hint">Content ID is validated against the Content Catalog — creation is blocked if it doesn't exist. Status defaults to <b>Active</b> and isn't editable here.</p>
+  </div>
+  <div class="card" style="background:var(--surface-2)"><div class="card__head"><h3 style="font-size:13px">License Preview</h3></div><div class="card__body" style="padding:16px">
+    <dl class="kv" style="grid-template-columns:84px 1fr;font-size:13px"><dt>Territory</dt><dd>Worldwide</dd><dt>Rights</dt><dd>Exclusive</dd><dt>Start</dt><dd>Aug 01, 2026</dd><dt>End</dt><dd>Dec 31, 2027</dd><dt>Fee</dt><dd>$25,000</dd></dl>
+    <p class="hint" style="margin-top:12px">Updates as fields change · shown exactly as it will be saved</p>
+  </div></div>
+</div><div class="modal__foot" style="justify-content:flex-end"><button class="btn btn--primary" data-act="save:License created">Create</button></div></div>`;
+
+M.territory = (edit)=>`<div class="modal">${mHead(edit?'Edit Territory Restriction · TR-2201':'New Territory Restriction')}<div class="modal__body">
+  <div class="field"><label>Content ID <span class="req">*</span></label><select class="select"><option>CNT-10482 — The Silent Frontier</option><option>CNT-10479 — Deep Space — 4K Series</option></select></div>
+  <div class="field"><label>Restricted countries</label><input class="input" value="${edit?'CN, RU':''}" placeholder="e.g. CN, RU"></div>
+  <div class="field"><label>Allowed countries</label><input class="input" value="${edit?'':''}" placeholder="e.g. US, CA, MX — leave blank for all others"></div>
+  <div class="field"><label>Effective date <span class="req">*</span></label><input class="input" value="2026-08-01"></div>
+  <p class="hint">If a country appears in both lists, the restriction wins — it's treated as restricted.</p>
+</div><div class="modal__foot" style="justify-content:flex-end"><button class="btn btn--primary" data-act="save:Territory restriction saved">Save</button></div></div>`;
+
+M.invite = (edit)=>`<div class="modal">${mHead(edit?'Edit User':'Invite User')}<div class="modal__body">
+  <div class="field"><label>Full name <span class="req">*</span></label><input class="input" value="${edit?'Lena Ortiz':''}" placeholder="Jane Doe"></div>
+  <div class="field"><label>Email <span class="req">*</span></label><input class="input" value="${edit?'lena@mediahub.com':''}" placeholder="jane@company.com"></div>
+  <div class="grid-2"><div class="field"><label>Role</label><select class="select"><option>Subscriber</option><option>Editor</option><option>Licensor</option><option>Finance</option><option>Administrator</option></select></div>
+    <div class="field"><label>Country</label><input class="input" value="US"></div></div>
+</div>${mFoot(edit?'Save':'Send Invite', edit?'User updated':'Invitation sent')}</div>`;
+
+M.role = ()=>`<div class="modal">${mHead('New Role')}<div class="modal__body">
+  <div class="field"><label>Role name <span class="req">*</span></label><input class="input" placeholder="e.g. Moderator"></div>
+  <div class="field"><label>Description</label><textarea class="textarea" rows="2" placeholder="What can this role do?"></textarea></div>
+  <div class="field"><label>Base permissions</label>
+    <label style="display:flex;gap:8px;align-items:center;font-size:13px;padding:4px 0"><span class="check"></span> content:read</label>
+    <label style="display:flex;gap:8px;align-items:center;font-size:13px;padding:4px 0"><span class="check"></span> content:write</label>
+    <label style="display:flex;gap:8px;align-items:center;font-size:13px;padding:4px 0"><span class="check"></span> notification:view</label>
+  </div>
+</div>${mFoot('Create Role','Role created')}</div>`;
+
+M.report = ()=>`<div class="modal">${mHead('Generate Report')}<div class="modal__body">
+  <div class="field"><label>Report type <span class="req">*</span></label><select class="select"><option>Content Performance</option><option>Subscription Revenue</option><option>Royalty Summary</option><option>License Utilization</option></select></div>
+  <div class="grid-2"><div class="field"><label>From</label><input class="input" value="2026-07-01"></div><div class="field"><label>To</label><input class="input" value="2026-07-31"></div></div>
+  <div class="field"><label>Format</label><select class="select"><option>PDF</option><option>CSV</option><option>XLSX</option></select></div>
+</div>${mFoot('Generate','Report queued — you will be notified when ready')}</div>`;
+
+M.statement = ()=>`<div class="modal">${mHead('Generate Royalty Statement')}<div class="modal__body">
+  <div class="field"><label>Creator <span class="req">*</span></label><select class="select"><option>Aria Films</option><option>BlueNote Studio</option><option>Cosmos Media</option></select></div>
+  <div class="field"><label>Period</label><select class="select"><option>Q3 2026</option><option>Q2 2026</option></select></div>
+</div>${mFoot('Generate','Statement generated as Draft')}</div>`;
+
+M.forgot = ()=>`<div class="modal">${mHead('Reset password')}<div class="modal__body">
+  <p class="t-sub">Enter your account email and we'll send a reset link.</p>
+  <div class="field"><label>Email <span class="req">*</span></label><input class="input" value="editor@mediahub.com"></div>
+</div>${mFoot('Send reset link','Reset link sent to your email')}</div>`;
+
+M.rule = ()=>`<div class="modal">${mHead('New Royalty Rule')}<div class="modal__body">
+  <div class="grid-2"><div class="field"><label>Creator tier <span class="req">*</span></label><select class="select"><option>Platinum</option><option>Gold</option><option>Silver</option><option>Standard</option></select></div>
+    <div class="field"><label>Revenue share %</label><input class="input" value="60"></div></div>
+  <div class="grid-2"><div class="field"><label>Min payout (USD)</label><input class="input" value="300"></div>
+    <div class="field"><label>Payout frequency</label><select class="select"><option>Monthly</option><option>Quarterly</option></select></div></div>
+</div>${mFoot('Create Rule','Royalty rule created')}</div>`;
+
+M.permission = ()=>`<div class="modal">${mHead('New Permission')}<div class="modal__body">
+  <div class="field"><label>Permission key <span class="req">*</span></label><input class="input" placeholder="module:action"></div>
+  <div class="grid-2"><div class="field"><label>Module</label><input class="input" placeholder="Content"></div>
+    <div class="field"><label>Assign to role</label><select class="select"><option>Administrator</option><option>Editor</option><option>Licensor</option><option>Finance</option></select></div></div>
+</div>${mFoot('Create Permission','Permission created')}</div>`;
+
+M.confirm = (msg)=>`<div class="modal" style="width:440px"><div class="modal__body"><div style="display:flex;gap:14px"><div class="empty__ico" style="width:44px;height:44px;background:var(--red-50);color:var(--red-600);margin:0;font-size:20px">⚠</div><div><h3 style="font-size:16px">Are you sure?</h3><p style="font-size:13px;color:var(--ink-500);margin-top:4px">${msg||'This action cannot be undone.'}</p></div></div></div><div class="modal__foot"><button class="btn btn--ghost" data-act="close">Cancel</button><button class="btn btn--red" data-act="save:Done">Confirm</button></div></div>`;
+
+/* ---------- registry & router ---------- */
+const SCREENS = [
+  ['Auth', [['01','Login','login'],['02','Register','register']]],
+  ['Core', [['03','Dashboard','dashboard']]],
+  ['Content', [['04','Content Catalog','content'],['05','Create Content (modal)','createContent'],['06','Content Detail','contentDetail']]],
+  ['Editorial', [['07','Review Queue','editorial'],['08','Review Detail','reviewDetail']]],
+  ['Commerce', [['09','Licensing · Dashboard','licensing'],['09a','Licensing · Expiring Soon','licensingExpiring'],['09b','Licensing · Territory Restrictions','territoryDashboard'],['09c','Licensing · View License','licenseView'],['09d','Licensing · Edit License','licenseDetail'],['09e','Licensing · Renew License','licenseRenew'],['10','Subscription Plans','subscription'],['11','User Subscriptions','userSubs'],['12','Royalty Statements','royalty']]],
+  ['Platform', [['13','Analytics & Reports','analytics'],
+    ['14','Notifications · Center (NA-02)','notifications'],
+    ['14a','Notifications · Unread (NA-03)','notifUnread'],
+    ['14b','Notifications · Create (NA-01, modal)','notifCreate'],
+    ['14c','Notifications · View (NA-04)','notifView'],
+    ['14d','Notifications · Edit','notifEdit'],
+    ['14e','Notifications · Status Update (NA-05)','notifStatusUpdate'],
+    ['14f','Notifications · Analytics (NA-06)','notifAnalytics'],
+    ['15','IAM · Users','iam'],['16','Roles & Permissions','roles'],['17','Audit Log','audit']]],
+  ['System', [['18','States Pack','states'],['19','Mobile Dashboard','mobile'],['20','Settings','settings']]],
+  ['Sub-screens (tabs)', [['21','Editorial · Approved','editorialApproved'],['22','Editorial · Rejected','editorialRejected'],['23','Royalty · Rules','royaltyRules'],['24','Royalty · Payouts','royaltyPayouts'],['25','Subscription · History','subHistory'],['26','IAM · Permissions','iamPermissions']]],
+];
+
+const nav = document.getElementById('nav');
+nav.appendChild(el(`<div class="proto__brand"><div class="logo">M</div><div><b>MediaHub</b><small>19-screen prototype</small></div></div>`));
+SCREENS.forEach(([grp,items])=>{
+  nav.appendChild(el(`<div class="proto__grp">${grp}</div>`));
+  items.forEach(([num,label,key])=>{
+    const item = el(`<div class="proto__item" data-key="${key}"><span class="proto__num">${num}</span> ${label}</div>`);
+    item.onclick = ()=>go(key,label,num);
+    nav.appendChild(item);
+  });
+});
+
+const flat = SCREENS.flatMap(([g,i])=>i);
+let currentKey = null;
+
+function go(key,label,num){
+  if(!S[key]) return;
+  currentKey = key;
+  closeModal(); closeMenus();
+  const stage = document.getElementById('stage');
+  stage.innerHTML='';
+  stage.appendChild(el(S[key]()));
+  document.querySelectorAll('.proto__item').forEach(n=>n.classList.toggle('on',n.dataset.key===key));
+  const meta = flat.find(x=>x[2]===key);
+  document.getElementById('crumb').textContent = meta ? `${meta[0]} · ${meta[1]}` : (label||key);
+  if(location.hash!=='#'+key) history.replaceState(null,'','#'+key);
+  makeSearchable(stage);
+  enhancePagination(stage);
+  stage.scrollTop=0;
+}
+function goKey(key){ const f=flat.find(x=>x[2]===key); if(f) go(f[2],f[1],f[0]); else go(key); }
+
+/* turn the fake .search boxes into real typeable inputs that filter tables */
+function makeSearchable(stage){
+  stage.querySelectorAll('.search').forEach(s=>{
+    if(s.querySelector('input')) return;
+    const ph = s.textContent.replace('⌕','').trim() || 'Search…';
+    s.innerHTML = '<span>⌕</span>';
+    const inp = document.createElement('input');
+    inp.placeholder = ph;
+    s.appendChild(inp);
+  });
+}
+function filterTables(q){
+  q = (q||'').toLowerCase().trim();
+  document.querySelectorAll('#stage tbody tr').forEach(tr=>{
+    tr.style.display = (!q || tr.textContent.toLowerCase().includes(q)) ? '' : 'none';
+  });
+}
+
+/* real pagination: page 2/3… show different rows (shifted ids + rotated order) */
+function enhancePagination(stage){
+  stage.querySelectorAll('.card table').forEach(tbl=>{
+    const card = tbl.closest('.card'); const pag = card && card.querySelector('.pagination'); const tbody = tbl.querySelector('tbody');
+    if(!pag || !tbody) return;
+    const rows = [...tbody.children].map(r=>r.outerHTML);
+    const per = rows.length;
+    const makePage = (p)=>{
+      if(p<=1) return rows.join('');
+      const sh = p-1;
+      let arr = rows.map(h=>h.replace(/([A-Z]{2,5}-)(\d+)/g,(m,a,b)=>a+String(Math.max(1,parseInt(b)-sh*3)).padStart(b.length,'0')));
+      const k = sh % arr.length; arr = arr.slice(k).concat(arr.slice(0,k));
+      return arr.join('');
+    };
+    const span = pag.querySelector('span');
+    const spanTpl = span ? span.innerHTML : '';
+    pag.querySelectorAll('.pager button').forEach(btn=>{
+      btn.addEventListener('click', ev=>{
+        ev.preventDefault(); ev.stopPropagation();
+        const lab = btn.textContent.trim();
+        let cur = parseInt((pag.querySelector('.pager button.active')||{}).textContent) || 1;
+        let tgt = cur;
+        if(lab==='‹') tgt = Math.max(1,cur-1);
+        else if(lab==='›') tgt = cur+1;
+        else if(/^\d+$/.test(lab)) tgt = parseInt(lab);
+        else { toast('More pages available'); return; }
+        if(tgt>99) tgt = 99;
+        tbody.innerHTML = makePage(tgt);
+        pag.querySelectorAll('.pager button').forEach(b=>b.classList.toggle('active', /^\d+$/.test(b.textContent.trim()) && parseInt(b.textContent.trim())===tgt));
+        if(span) span.innerHTML = spanTpl.replace(/Showing <b>[^<]*<\/b>/, 'Showing <b>'+((tgt-1)*per+1)+'–'+(tgt*per)+'</b>');
+      });
+    });
+  });
+}
+
+/* working dropdown menus for the filter chips */
+const MENUS = {
+  'Status':['All','Draft','In Review','Scheduled','Published','Archived'],
+  'License Status':['All','Active','Expiring','Expired','Terminated'],
+  'Type':['All','Video','Audio','Article','Podcast','Ebook'],
+  'Role':['All','Administrator','Editor','Licensor','Finance','Subscriber'],
+  'Plan':['All','Basic','Premium','Enterprise'],
+  'Creator':['All','Aria Films','BlueNote Studio','Cosmos Media','Tastemakers'],
+  'Actor':['All','Jordan Diaz','Lena Ortiz','Ravi Kumar'],
+  'Action':['All','USER_LOGIN','CONTENT_PUBLISHED','PERMISSION_CHANGED','LICENSE_UPDATED'],
+  'All':['All','Unread','Read'],
+};
+function closeMenus(){ document.querySelectorAll('.menu').forEach(m=>m.remove()); }
+/* generic dropdown for row-level "⋮" kebab action buttons */
+function openActionMenu(anchorEl, items){
+  closeMenus();
+  const menu = el('<div class="menu"></div>');
+  items.forEach(([label, handler])=>{
+    const b = el(`<button>${label}</button>`);
+    b.addEventListener('click', ev=>{ ev.stopPropagation(); closeMenus(); handler(); });
+    menu.appendChild(b);
+  });
+  const r = anchorEl.getBoundingClientRect();
+  menu.style.left = Math.min(r.left, window.innerWidth-200)+'px'; menu.style.top = (r.bottom+6)+'px';
+  document.body.appendChild(menu);
+}
+function openRowMenu(btn){
+  const items = [];
+  if(btn.dataset.renew) items.push(['Renew', ()=> goKey(btn.dataset.renew)]);
+  if(btn.dataset.view) items.push(['View', ()=> { if(btn.dataset.notif) currentNotif=btn.dataset.notif; goKey(btn.dataset.view); }]);
+  if(btn.dataset.edit) items.push(['Edit', ()=> { if(btn.dataset.notif) currentNotif=btn.dataset.notif; goKey(btn.dataset.edit); }]);
+  if(btn.dataset.editModal) items.push(['Edit', ()=> openModal(M[btn.dataset.editModal]('edit'))]);
+  openActionMenu(btn, items);
+}
+function openChipMenu(chip){
+  closeMenus();
+  const label = chip.textContent.replace('▾','').trim();
+  const hasKey = label.includes(':');
+  const key = hasKey ? label.split(':')[0].trim() : label;
+  const opts = MENUS[key] || ['All','Most recent','Oldest first'];
+  const menu = el('<div class="menu"></div>');
+  opts.forEach(o=>{
+    const b = el(`<button>${o}</button>`);
+    b.addEventListener('click', ev=>{
+      ev.stopPropagation();
+      chip.textContent = (hasKey ? key+': ' : '') + o + ' ▾';
+      closeMenus();
+      toast('Filter · '+key+' = '+o);
+      filterTables(o==='All' ? '' : o);
+    });
+    menu.appendChild(b);
+  });
+  const r = chip.getBoundingClientRect();
+  menu.style.left = r.left+'px'; menu.style.top = (r.bottom+6)+'px';
+  document.body.appendChild(menu);
+}
+
+/* which sibling screen a tab points to, based on the screen we're on */
+const TAB_FAMILY = { editorial:'ed',editorialApproved:'ed',editorialRejected:'ed',reviewDetail:'ed',
+  royalty:'roy',royaltyRules:'roy',royaltyPayouts:'roy', subscription:'sub',userSubs:'sub',subHistory:'sub',
+  iam:'iam',roles:'iam',iamPermissions:'iam',
+  licensing:'lic',licensingExpiring:'lic',territoryDashboard:'lic',
+  notifications:'notif',notifUnread:'notif',notifAnalytics:'notif' };
+const TAB_MAP = {
+  ed:{'Pending':'editorial','Approved':'editorialApproved','Rejected':'editorialRejected'},
+  roy:{'Statements':'royalty','Rules':'royaltyRules','Payouts':'royaltyPayouts'},
+  sub:{'Plans':'subscription','User Subscriptions':'userSubs','History':'subHistory'},
+  iam:{'Users':'iam','Roles':'roles','Permissions':'iamPermissions'},
+  lic:{'Licenses':'licensing','Expiring Soon':'licensingExpiring','Territory Restrictions':'territoryDashboard'},
+  notif:{'All':'notifications','Unread':'notifUnread','Analytics':'notifAnalytics'},
+};
+function tabTarget(text){ const fam=TAB_FAMILY[currentKey]; return fam ? (TAB_MAP[fam][text.trim()]||null) : null; }
+
+/* run a declared action from a data-act attribute */
+function runAct(spec, node){
+  const i=spec.indexOf(':'); const cmd=i<0?spec:spec.slice(0,i); const arg=i<0?'':spec.slice(i+1);
+  if(cmd==='dismiss'){ const t=node&&node.closest('.toast'); if(t) t.remove(); return; }
+  if(cmd==='close') return closeModal();
+  if(cmd==='toast') return toast(arg);
+  if(cmd==='save'){ closeModal(); return toast(arg||'Saved'); }
+  if(cmd==='confirm'){ return openModal(M.confirm(arg)); }
+  if(cmd==='gotoast'){ const parts=arg.split('|'); const key=parts[0]; const msg=parts.slice(1).join('|'); if(S[key]) goKey(key); return toast(msg||'Done'); }
+  if(cmd==='modal'){ return openModal((M[arg]||(()=>'<div class="modal"><div class="modal__body">Coming soon</div></div>'))()); }
+}
+
+/* contextual behaviour for buttons that have no explicit data-go/data-act */
+function smartAction(b){
+  const raw=(b.textContent||'').replace(/\s+/g,' ').trim();
+  const t=raw.replace(/^[+⤓⚠↺✓✕🗑←👁✎⋯$◇\s]+/,'').trim();
+  if(b.classList.contains('toggle')){
+    b.classList.toggle('off');
+    const tr = b.closest('tr');
+    const badge = tr && tr.querySelector('.badge');
+    if(badge){
+      const isOn = !b.classList.contains('off');
+      badge.classList.remove('b-green','b-gray');
+      badge.classList.add(isOn?'b-green':'b-gray');
+      badge.textContent = isOn?'Active':'Inactive';
+    }
+    return;
+  }
+  if(b.matches('.pager button')){ const p=b.closest('.pager'); if(/^\d+$/.test(raw)){ p.querySelectorAll('button').forEach(x=>x.classList.remove('active')); b.classList.add('active'); } return toast('Loaded page '+(raw.match(/\d+/)?raw:' ')); }
+  if(/New Plan|Edit plan/i.test(raw)) return openModal(M.plan(/Edit/i.test(raw)?'Premium':''));
+  if(/New License/i.test(raw)) return openModal(M.license());
+  if(/New Restriction/i.test(raw)) return openModal(M.territory());
+  if(/Renew License/i.test(raw)) return toast('License renewed — end date extended by 12 months');
+  if(/Invite User/i.test(raw)) return openModal(M.invite());
+  if(/New Role/i.test(raw)) return openModal(M.role());
+  if(/New Rule|New Permission/i.test(raw)) return toast(t+' form opened'), openModal(M.role());
+  if(/Generate Report|^Generate$/i.test(raw)) return openModal(M.report());
+  if(/Generate Statement/i.test(raw)) return openModal(M.statement());
+  if(/Forgot password/i.test(raw)) return openModal(M.forgot());
+  if(/Export|Download/i.test(raw)) return toast('Preparing '+(/report/i.test(raw)?'report':'file')+'… your download will start shortly');
+  if(/Finalise/i.test(raw)) return toast('Statement finalised');
+  if(/Mark paid/i.test(raw)) return toast('Statement marked as paid');
+  if(/Save changes|^Save/i.test(raw)) return toast('Changes saved');
+  if(/Mark all read/i.test(raw)){ document.querySelectorAll('.notif.unread').forEach(n=>n.classList.remove('unread')); return toast('All notifications marked as read'); }
+  if(/Expiring soon/i.test(raw)) return toast('Filtered to licenses expiring within 30 days');
+  if(/Archive/i.test(raw)) return openModal(M.confirm('This content will be archived and hidden from the catalog.'));
+  if(/Delete/i.test(raw)) return openModal(M.confirm('This item will be permanently deleted.'));
+  if(/Back to dashboard/i.test(raw)) return goKey('dashboard');
+  if(b.classList.contains('chip')) return openChipMenu(b);
+  if(b.classList.contains('icon-btn')){
+    if(currentKey==='content') return /✎/.test(raw)?goKey('createContent'):goKey('contentDetail');
+    if(currentKey==='editorial'||currentKey==='editorialApproved'||currentKey==='editorialRejected') return goKey('reviewDetail');
+    if(currentKey==='licensing'||currentKey==='licensingExpiring') return goKey('licenseDetail');
+    if(currentKey==='territoryDashboard') return openModal(M.territory('edit'));
+    if(currentKey==='iam') return openModal(M.invite('edit'));
+    if(currentKey==='royaltyRules') return toast('Edit rule');
+    return toast('Opened');
+  }
+  return toast(t||'Action performed');
+}
+
+/* master delegated click handler (whole document, so modals work too) */
+document.addEventListener('click', e=>{
+  /* close any open dropdown menu when clicking elsewhere */
+  if(!e.target.closest('.chip,.menu')) closeMenus();
+
+  const act = e.target.closest('[data-act]');
+  if(act){ e.preventDefault(); return runAct(act.getAttribute('data-act'), act); }
+
+  /* kebab "⋮" row-action menus — must win over an ancestor row's data-go (row click-to-detail) */
+  const rowMenu = e.target.closest('.row-menu');
+  if(rowMenu){ e.preventDefault(); e.stopPropagation(); return openRowMenu(rowMenu); }
+
+  /* working checkboxes (fake .check spans, incl. when wrapped in a <label>) */
+  const chk = e.target.closest('.check');
+  if(chk){ e.preventDefault(); chk.classList.toggle('on'); return; }
+  const lbl = e.target.closest('label');
+  if(lbl && lbl.querySelector('.check')){ e.preventDefault(); lbl.querySelector('.check').classList.toggle('on'); return; }
+
+  const go1 = e.target.closest('[data-go],.nav__item[data-k]');
+  if(go1){ const key=go1.getAttribute('data-go')||go1.getAttribute('data-k'); if(S[key]){ e.preventDefault(); if(go1.dataset.notif) currentNotif=go1.dataset.notif; return goKey(key); } }
+
+  const nav = e.target.closest('.nav__item');           // Settings / Logout (no data-k)
+  if(nav && !nav.dataset.k){ const txt=nav.textContent.trim(); if(/Settings/i.test(txt)){ e.preventDefault(); return goKey('settings'); } if(/Logout/i.test(txt)){ e.preventDefault(); return goKey('login'); } }
+
+  const bell = e.target.closest('.topbar__icon');
+  if(bell){ e.preventDefault(); return goKey('notifications'); }
+
+  const tab = e.target.closest('.tab');
+  if(tab && !tab.classList.contains('active')){ const dst=tabTarget(tab.textContent); if(dst){ e.preventDefault(); return goKey(dst); } }
+
+  const b = e.target.closest('.btn,.btn--link,.icon-btn,.chip,.toggle');
+  if(b){ e.preventDefault(); return smartAction(b); }
+});
+/* live table search as you type */
+document.addEventListener('input', e=>{ if(e.target.matches('.search input')) filterTables(e.target.value); });
+/* reposition/close menus on scroll */
+document.addEventListener('scroll', closeMenus, true);
+/* pointer affordance */
+document.addEventListener('mouseover', e=>{
+  const t=e.target.closest('[data-go],[data-act],.nav__item,.tab,.btn,.btn--link,.icon-btn,.chip,.pager button,.toggle,.check,.topbar__icon,tr[data-go]');
+  if(t && !t.matches('input')) t.style.cursor='pointer';
+});
+/* Esc closes modals + menus */
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeModal(); closeMenus(); } });
+
+const start = (location.hash||'#login').slice(1);
+const first = flat.find(x=>x[2]===start) || flat[0];
+go(first[2],first[1],first[0]);
+</script>
+</body>
+</html>
